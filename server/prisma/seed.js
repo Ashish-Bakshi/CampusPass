@@ -77,6 +77,8 @@ async function main() {
         'Build innovative campus solutions with your team across AI, FinTech, and Sustainability tracks. Mentorship, midnight snacks, and prizes worth Rs. 50,000 included.',
       venue: 'Main Auditorium & Innovation Lab',
       eventDate: daysFromNow(5, 9),
+      durationMinutes: 360,
+      category: 'Hackathon',
       clubName: 'ACM Student Chapter',
       capacity: 120,
     },
@@ -87,6 +89,8 @@ async function main() {
         'An evening of live indie bands, contemporary dance showcases, and beatboxing battles under the stars. Carry your digital QR pass for express gate entry.',
       venue: 'Open Air Amphitheatre',
       eventDate: daysFromNow(8, 18),
+      durationMinutes: 180,
+      category: 'Cultural',
       clubName: 'Cultural & Music Society',
       capacity: 250,
     },
@@ -97,8 +101,22 @@ async function main() {
         'Learn autonomous navigation, sensor fusion, and embedded control with hardware kits provided on-site. Limited seats for focused lab mentoring.',
       venue: 'Block C — Robotics Seminar Hall',
       eventDate: daysFromNow(12, 14),
+      durationMinutes: 150,
+      category: 'Workshop',
       clubName: 'Robotics & Automation Club',
       capacity: 40,
+    },
+    {
+      id: '11111111-1111-4111-8111-111111111104',
+      title: 'AI Systems & Product Design Lightning Lab',
+      description:
+        'Intimate 1-seat-per-demo showcase & design critique session! Ideal for testing CampusPass atomic waitlist auto-promotion when full.',
+      venue: 'Design Studio 204',
+      eventDate: daysFromNow(5, 11),
+      durationMinutes: 90,
+      category: 'Talk',
+      clubName: 'IEEE Computer Society',
+      capacity: 1,
     },
   ];
 
@@ -110,6 +128,8 @@ async function main() {
         description: evt.description,
         venue: evt.venue,
         eventDate: evt.eventDate,
+        durationMinutes: evt.durationMinutes,
+        category: evt.category,
         clubName: evt.clubName,
         capacity: evt.capacity,
         organizerId: organizer.id,
@@ -153,6 +173,40 @@ async function main() {
 
       await tx.event.update({
         where: { id: firstEventId },
+        data: { registeredCount: { increment: 1 } },
+      });
+    }
+
+    // Seed Event 4 (capacity 1) with student2 so student1 sees a live waitlist & schedule conflict demo
+    const fullEventId = sampleEvents[3].id;
+    const existingFullReg = await tx.registration.findUnique({
+      where: {
+        eventId_userId: {
+          eventId: fullEventId,
+          userId: student2.id,
+        },
+      },
+    });
+
+    if (!existingFullReg) {
+      const regId2 = crypto.randomUUID();
+      const { tokenString: token2 } = createSignedQrToken({
+        registrationId: regId2,
+        eventId: fullEventId,
+        userId: student2.id,
+      });
+
+      await tx.registration.create({
+        data: {
+          id: regId2,
+          eventId: fullEventId,
+          userId: student2.id,
+          qrToken: token2,
+        },
+      });
+
+      await tx.event.update({
+        where: { id: fullEventId },
         data: { registeredCount: { increment: 1 } },
       });
     }

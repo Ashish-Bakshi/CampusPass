@@ -13,34 +13,40 @@ enum Role {
 }
 
 model User {
-  id            String         @id @default(uuid())
-  name          String
-  email         String         @unique
-  passwordHash  String         @map("password_hash")
-  role          Role           @default(STUDENT)
-  rollNumber    String?        @map("roll_number")
-  createdAt     DateTime       @default(now()) @map("created_at")
-  updatedAt     DateTime       @updatedAt @map("updated_at")
-  events        Event[]        @relation("OrganizerEvents")
-  registrations Registration[]
+  id              String          @id @default(uuid())
+  name            String
+  email           String          @unique
+  passwordHash    String          @map("password_hash")
+  role            Role            @default(STUDENT)
+  rollNumber      String?         @map("roll_number")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  events          Event[]         @relation("OrganizerEvents")
+  registrations   Registration[]
+  waitlistEntries WaitlistEntry[]
+  scanLogs        ScanLog[]       @relation("ScannerLogs")
 
   @@map("users")
 }
 
 model Event {
-  id              String         @id @default(uuid())
+  id              String          @id @default(uuid())
   title           String
   description     String
   venue           String
-  eventDate       DateTime       @map("event_date")
-  clubName        String         @map("club_name")
+  eventDate       DateTime        @map("event_date")
+  durationMinutes Int             @default(120) @map("duration_minutes")
+  category        String          @default("General")
+  clubName        String          @map("club_name")
   capacity        Int
-  registeredCount Int            @default(0) @map("registered_count")
-  organizerId     String         @map("organizer_id")
-  organizer       User           @relation("OrganizerEvents", fields: [organizerId], references: [id], onDelete: Cascade)
+  registeredCount Int             @default(0) @map("registered_count")
+  organizerId     String          @map("organizer_id")
+  organizer       User            @relation("OrganizerEvents", fields: [organizerId], references: [id], onDelete: Cascade)
   registrations   Registration[]
-  createdAt       DateTime       @default(now()) @map("created_at")
-  updatedAt       DateTime       @updatedAt @map("updated_at")
+  waitlistEntries WaitlistEntry[]
+  scanLogs        ScanLog[]
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
 
   @@index([eventDate])
   @@index([organizerId])
@@ -62,4 +68,35 @@ model Registration {
   @@index([eventId])
   @@index([userId])
   @@map("registrations")
+}
+
+model WaitlistEntry {
+  id        String   @id @default(uuid())
+  eventId   String   @map("event_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([eventId, createdAt])
+  @@index([userId])
+  @@map("waitlist_entries")
+}
+
+model ScanLog {
+  id             String   @id @default(uuid())
+  eventId        String   @map("event_id")
+  registrationId String?  @map("registration_id")
+  scannedById    String   @map("scanned_by_id")
+  status         String
+  reason         String?
+  studentName    String?  @map("student_name")
+  studentRoll    String?  @map("student_roll")
+  createdAt      DateTime @default(now()) @map("created_at")
+  event          Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  scannedBy      User     @relation("ScannerLogs", fields: [scannedById], references: [id], onDelete: Cascade)
+
+  @@index([eventId, createdAt])
+  @@map("scan_logs")
 }

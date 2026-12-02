@@ -46,7 +46,12 @@ async function getTransporter() {
   }
 }
 
-export async function sendTicketConfirmationEmail({ student, event, registration }) {
+export async function sendTicketConfirmationEmail({
+  student,
+  event,
+  registration,
+  promotedFromWaitlist = false,
+}) {
   try {
     const { transporter, mode } = await getTransporter();
     const formattedDate = new Date(event.eventDate).toLocaleString('en-IN', {
@@ -54,14 +59,20 @@ export async function sendTicketConfirmationEmail({ student, event, registration
       timeStyle: 'short',
     });
 
+    const subjectPrefix = promotedFromWaitlist
+      ? 'CampusPass Waitlist Promoted — Seat Confirmed'
+      : 'CampusPass Ticket Confirmed';
+
     const info = await transporter.sendMail({
       from: env.smtpFrom,
       to: student.email,
-      subject: `CampusPass Ticket Confirmed: ${event.title}`,
+      subject: `${subjectPrefix}: ${event.title}`,
       text: [
         `Hi ${student.name},`,
         '',
-        `Your registration for "${event.title}" (${event.clubName}) is confirmed!`,
+        promotedFromWaitlist
+          ? `Great news! A seat opened up and you were automatically promoted from the waitlist for "${event.title}" (${event.clubName}).`
+          : `Your registration for "${event.title}" (${event.clubName}) is confirmed!`,
         `Venue: ${event.venue}`,
         `Date & Time: ${formattedDate}`,
         `Registration ID: ${registration.id}`,
@@ -72,9 +83,13 @@ export async function sendTicketConfirmationEmail({ student, event, registration
       ].join('\n'),
       html: `
         <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
-          <h2 style="color: #4f46e5; margin-top: 0;">CampusPass Digital Ticket</h2>
+          <h2 style="color: #4f46e5; margin-top: 0;">${promotedFromWaitlist ? 'Waitlist Promoted — Digital Ticket' : 'CampusPass Digital Ticket'}</h2>
           <p>Hi <strong>${student.name}</strong>${student.rollNumber ? ` (${student.rollNumber})` : ''},</p>
-          <p>Your seat is confirmed for <strong>${event.title}</strong> hosted by <strong>${event.clubName}</strong>.</p>
+          <p>${
+            promotedFromWaitlist
+              ? `A spot opened up and you have been automatically promoted from the waitlist for <strong>${event.title}</strong> hosted by <strong>${event.clubName}</strong>.`
+              : `Your seat is confirmed for <strong>${event.title}</strong> hosted by <strong>${event.clubName}</strong>.`
+          }</p>
           <div style="background: #f8fafc; padding: 14px; border-radius: 8px; margin: 16px 0;">
             <p style="margin: 4px 0;"><strong>Venue:</strong> ${event.venue}</p>
             <p style="margin: 4px 0;"><strong>Date &amp; Time:</strong> ${formattedDate}</p>
