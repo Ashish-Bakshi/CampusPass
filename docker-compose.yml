@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: campuspass-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-campuspass}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-campuspass123}
+      POSTGRES_DB: ${POSTGRES_DB:-campuspass}
+    ports:
+      - "5432:5432"
+    volumes:
+      - campuspass_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-campuspass} -d ${POSTGRES_DB:-campuspass}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: campuspass-server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-campuspass}:${POSTGRES_PASSWORD:-campuspass123}@postgres:5432/${POSTGRES_DB:-campuspass}?schema=public
+      CLIENT_URL: http://localhost:5173
+      COOKIE_SECURE: "false"
+      JWT_SECRET: ${JWT_SECRET:-dev-super-secret-jwt-key-change-me-in-production}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      QR_HMAC_SECRET: ${QR_HMAC_SECRET:-dev-super-secret-hmac-qr-key-change-me-in-production}
+      AUTO_SEED: "true"
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-CampusPass <noreply@campuspass.edu>}
+    ports:
+      - "5000:5000"
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+    container_name: campuspass-client
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "5173:80"
+
+volumes:
+  campuspass_pgdata:
