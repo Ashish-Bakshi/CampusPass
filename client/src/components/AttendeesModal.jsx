@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiRequest, downloadEventCsv } from '../api/client';
+import { Select } from './Select';
 
 export function AttendeesModal({ event, onClose }) {
   const [data, setData] = useState(null);
@@ -170,15 +171,17 @@ export function AttendeesModal({ event, onClose }) {
                 />
               </div>
 
-              <select
+              <Select
+                ariaLabel="Filter attendee status"
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-sm text-[#18181B] focus:border-[#0F172A] focus:outline-none"
-              >
-                <option value="all">All Statuses</option>
-                <option value="checked_in">Checked In</option>
-                <option value="pending">Not Checked In</option>
-              </select>
+                onChange={setStatusFilter}
+                className="min-w-[165px]"
+                options={[
+                  { value: 'all', label: 'All Statuses' },
+                  { value: 'checked_in', label: 'Checked In' },
+                  { value: 'pending', label: 'Not Checked In' },
+                ]}
+              />
             </div>
           )}
 

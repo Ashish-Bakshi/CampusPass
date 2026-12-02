@@ -18,6 +18,7 @@ import { apiRequest } from '../api/client';
 import { useRealtimeEvents } from '../hooks/useRealtimeEvents';
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { TopProgressBar } from '../components/BrandLoader';
+import { Select } from '../components/Select';
 import { playScanFeedbackTone } from '../utils/eventUtils';
 
 const SCANNER_REGION_ID = 'campuspass-qr-reader';
@@ -309,24 +310,22 @@ export function GateScannerPage() {
           <label className="mb-1.5 block text-xs font-medium text-[#52525B]">
             Active Gate Event
           </label>
-          <select
+          <Select
+            ariaLabel="Active gate event"
             value={selectedEventId}
-            onChange={(e) => {
-              setSelectedEventId(e.target.value);
+            disabled={events.length === 0}
+            placeholder="No events found — create one in Organizer Console"
+            onChange={(val) => {
+              setSelectedEventId(val);
               setResult(null);
             }}
-            className="w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-sm font-medium text-[#18181B] focus:border-[#0F172A] focus:outline-none"
-          >
-            {events.length === 0 ? (
-              <option value="">No events found — create one in Organizer Console</option>
-            ) : (
-              events.map((evt) => (
-                <option key={evt.id} value={evt.id}>
-                  {evt.title} ({evt.venue} · {evt.registeredCount}/{evt.capacity})
-                </option>
-              ))
-            )}
-          </select>
+            className="w-full"
+            options={events.map((evt) => ({
+              value: evt.id,
+              label: evt.title,
+              description: `${evt.venue} · ${evt.registeredCount}/${evt.capacity} registered`,
+            }))}
+          />
         </div>
 
         <div className="flex flex-col justify-center bg-[#FAFAFA] p-5 lg:col-span-5">

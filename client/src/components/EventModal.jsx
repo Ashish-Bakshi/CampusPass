@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
+import { Select } from './Select';
 
 const CATEGORIES = ['General', 'Hackathon', 'Workshop', 'Cultural', 'Talk', 'Sports'];
 
@@ -124,17 +125,13 @@ export function EventModal({ isOpen, onClose, onSave, initialEvent }) {
 
             <div>
               <label className="mb-1.5 block text-xs font-medium text-[#52525B]">Category</label>
-              <select
+              <Select
+                ariaLabel="Event category"
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className={inputClass}
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+                onChange={setCategory}
+                className="w-full"
+                options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+              />
             </div>
           </div>
 

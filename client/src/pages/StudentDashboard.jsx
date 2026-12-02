@@ -24,6 +24,7 @@ import { EventCardSkeleton, TopProgressBar } from '../components/BrandLoader';
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EventDetailDrawer } from '../components/EventDetailDrawer';
+import { Select } from '../components/Select';
 import { formatCountdown, getCategoryStyle } from '../utils/eventUtils';
 
 export function StudentDashboard() {
@@ -296,16 +297,18 @@ export function StudentDashboard() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <Select
+            ariaLabel="Sort events"
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-sm font-medium text-[#18181B] focus:border-[#0F172A] focus:outline-none"
-          >
-            <option value="date">Soonest first</option>
-            <option value="filling">Filling fast</option>
-            <option value="seats">Most open seats</option>
-            <option value="popular">Most popular</option>
-          </select>
+            onChange={setSortBy}
+            className="min-w-[175px]"
+            options={[
+              { value: 'date', label: 'Soonest first' },
+              { value: 'filling', label: 'Filling fast' },
+              { value: 'seats', label: 'Most open seats' },
+              { value: 'popular', label: 'Most popular' },
+            ]}
+          />
 
           <div className="inline-flex rounded-md border border-[#E4E4E7] bg-white p-0.5">
             <button
