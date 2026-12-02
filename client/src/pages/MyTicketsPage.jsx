@@ -12,6 +12,7 @@ import {
   MapPin,
   Maximize2,
   Radio,
+  Share2,
   ShieldCheck,
   Ticket,
   Trash2,
@@ -23,7 +24,9 @@ import { useToast } from '../context/ToastContext';
 import { useRealtimeEvents } from '../hooks/useRealtimeEvents';
 import { TicketSkeleton, TopProgressBar } from '../components/BrandLoader';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { SharePassModal } from '../components/SharePassModal';
 import { getCategoryStyle } from '../utils/eventUtils';
+import { downloadTicketPng } from '../utils/ticketPassUtils';
 
 export function MyTicketsPage() {
   const { user } = useAuth();
@@ -34,6 +37,7 @@ export function MyTicketsPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
   const [brightTicket, setBrightTicket] = useState(null);
+  const [shareTicket, setShareTicket] = useState(null);
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelling, setCancelling] = useState(false);
 
@@ -95,73 +99,20 @@ export function MyTicketsPage() {
     }
   }
 
-  function handleDownloadPng(ticket) {
-    const svgEl = document.getElementById(`qr-svg-${ticket.id}`);
-    if (!svgEl) return;
-
-    const svgData = new XMLSerializer().serializeToString(svgEl);
-    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(svgBlob);
-    const img = new Image();
-
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = 640;
-      canvas.height = 820;
-      const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = '#4f46e5';
-      ctx.fillRect(0, 0, canvas.width, 130);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 28px Inter, sans-serif';
-      ctx.fillText('CampusPass Digital Ticket', 36, 58);
-      ctx.font = '18px Inter, sans-serif';
-      ctx.fillStyle = '#e0e7ff';
-      ctx.fillText(ticket.event.clubName, 36, 94);
-
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 26px Inter, sans-serif';
-      ctx.fillText(ticket.event.title.slice(0, 40), 36, 185);
-
-      ctx.fillStyle = '#475569';
-      ctx.font = '18px Inter, sans-serif';
-      ctx.fillText(`Venue: ${ticket.event.venue}`, 36, 224);
-      ctx.fillText(
-        `Date: ${new Date(ticket.event.eventDate).toLocaleString(undefined, {
-          dateStyle: 'medium',
-          timeStyle: 'short',
-        })}`,
-        36,
-        256
-      );
-      ctx.fillText(
-        `Holder: ${user?.name || ''}${user?.rollNumber ? ` (${user.rollNumber})` : ''}`,
-        36,
-        288
-      );
-
-      ctx.drawImage(img, 145, 330, 350, 350);
-
-      ctx.fillStyle = '#64748b';
-      ctx.font = '15px monospace';
-      ctx.fillText(`PASS ID: ${ticket.id.toUpperCase()}`, 145, 725);
-      ctx.fillText('HMAC-SHA256 VERIFIED PASS', 190, 760);
-
-      URL.revokeObjectURL(url);
-      const pngUrl = canvas.toDataURL('image/png');
-      const a = document.createElement('a');
-      a.href = pngUrl;
-      a.download = `campuspass-${ticket.id.slice(0, 8)}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    };
-
-    img.src = url;
+  async function handleDownloadPng(ticket) {
+    try {
+      await downloadTicketPng({
+        ticket,
+        holder: user,
+        svgElementId: `qr-svg-${ticket.id}`,
+      });
+    } catch (err) {
+      toast({
+        type: 'error',
+        title: 'Could not save PNG',
+        message: err.message || 'Try again.',
+      });
+    }
   }
 
   async function confirmCancelPass() {
@@ -350,6 +301,24 @@ export function MyTicketsPage() {
                       <div className="mt-4 flex flex-wrap items-center gap-2 pt-2">
                         <button
                           type="button"
+                          onClick={() => setShareTicket(ticket)}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+                        >
+                          <Share2 className="h-3.5 w-3.5" />
+                          Share
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadPng(ticket)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Save PNG
+                        </button>
+
+                        <button
+                          type="button"
                           onClick={() => handleCopyToken(ticket)}
                           className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                         >
@@ -364,15 +333,6 @@ export function MyTicketsPage() {
                               Copy Token
                             </>
                           )}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleDownloadPng(ticket)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                          Save PNG
                         </button>
 
                         {!ticket.checkedIn && (
@@ -466,9 +426,39 @@ export function MyTicketsPage() {
             <div className="mt-4 font-mono text-xs text-slate-500">
               PASS ID: {brightTicket.id.slice(0, 12).toUpperCase()}
             </div>
+
+            <div className="mt-5 flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const t = brightTicket;
+                  setBrightTicket(null);
+                  setShareTicket(t);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                Share Pass
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDownloadPng(brightTicket)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Save PNG
+              </button>
+            </div>
           </div>
         </div>
       )}
+
+      <SharePassModal
+        ticket={shareTicket}
+        holder={user}
+        svgElementId={shareTicket ? `qr-svg-${shareTicket.id}` : ''}
+        onClose={() => setShareTicket(null)}
+      />
 
       <ConfirmDialog
         open={Boolean(cancelTarget)}

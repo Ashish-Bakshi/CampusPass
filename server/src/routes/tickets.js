@@ -150,6 +150,62 @@ router.get('/logs/:eventId', authenticate, requireRole('ORGANIZER'), async (req,
   }
 });
 
+// Public HMAC-verified pass lookup for shared mobile pass links (no login required, read-only)
+router.post('/pass', async (req, res, next) => {
+  try {
+    const rawToken = req.body?.token ?? '';
+    const verification = parseAndVerifyQrToken(rawToken);
+    if (!verification.valid) {
+      throw new ApiError(400, verification.message || 'Invalid or tampered pass link');
+    }
+
+    const { registrationId, eventId, userId } = verification.payload;
+    const reg = await prisma.registration.findUnique({
+      where: { id: registrationId },
+      include: {
+        user: {
+          select: { id: true, name: true, rollNumber: true },
+        },
+        event: {
+          select: {
+            id: true,
+            title: true,
+            description: true,
+            venue: true,
+            eventDate: true,
+            durationMinutes: true,
+            category: true,
+            clubName: true,
+          },
+        },
+      },
+    });
+
+    if (!reg || reg.eventId !== eventId || reg.userId !== userId) {
+      throw new ApiError(404, 'Pass not found or has been cancelled');
+    }
+
+    return res.json({
+      ticket: {
+        id: reg.id,
+        eventId: reg.eventId,
+        userId: reg.userId,
+        qrToken: reg.qrToken,
+        checkedIn: reg.checkedIn,
+        checkedInAt: reg.checkedInAt,
+        createdAt: reg.createdAt,
+        event: reg.event,
+      },
+      holder: {
+        name: reg.user.name,
+        rollNumber: reg.user.rollNumber,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 // Read-only HMAC-SHA256 inspector for Security Lab demonstrations (does NOT check in)
 router.post('/inspect', authenticate, requireRole('ORGANIZER'), async (req, res, next) => {
   try {

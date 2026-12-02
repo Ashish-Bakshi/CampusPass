@@ -11,6 +11,7 @@ import { StudentDashboard } from './pages/StudentDashboard';
 import { MyTicketsPage } from './pages/MyTicketsPage';
 import { OrganizerDashboard } from './pages/OrganizerDashboard';
 import { GateScannerPage } from './pages/GateScannerPage';
+import { SharedPassPage } from './pages/SharedPassPage';
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -43,6 +44,7 @@ export default function App() {
                   <Route path="/" element={<HomeRedirect />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/pass" element={<SharedPassPage />} />
 
                   <Route
                     path="/tickets"

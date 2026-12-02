@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { apiRequest, setStoredToken } from '../api/client';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { apiRequest, getStoredToken, setStoredToken } from '../api/client';
 
 const AuthContext = createContext(null);
 
@@ -7,26 +7,45 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let active = true;
-    async function loadSession() {
-      try {
-        const data = await apiRequest('/auth/me');
-        if (active) setUser(data.user);
-      } catch {
-        if (active) {
-          setUser(null);
+  const loadSession = useCallback(async ({ showLoader = false } = {}) => {
+    if (showLoader) setLoading(true);
+    try {
+      const data = await apiRequest('/auth/me');
+      setUser(data.user);
+    } catch (err) {
+      if (!err?.status || err.status === 401 || err.status === 403) {
+        setUser(null);
+        if (err?.status === 401 || err?.status === 403 || !getStoredToken()) {
           setStoredToken(null);
         }
-      } finally {
-        if (active) setLoading(false);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSession({ showLoader: true });
+
+    function handlePageShow(e) {
+      if (e.persisted) {
+        void loadSession();
       }
     }
-    loadSession();
+
+    function handleStorage(e) {
+      if (e.key === 'campuspass_token') {
+        void loadSession();
+      }
+    }
+
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('storage', handleStorage);
     return () => {
-      active = false;
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('storage', handleStorage);
     };
-  }, []);
+  }, [loadSession]);
 
   async function login(credentials) {
     const data = await apiRequest('/auth/login', {
@@ -58,7 +77,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshSession: loadSession }}>
       {children}
     </AuthContext.Provider>
   );

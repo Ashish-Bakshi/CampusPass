@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
   Activity,
   KeyRound,
@@ -13,6 +13,7 @@ import {
   User,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { PageSplashLoader } from '../components/BrandLoader';
 
 const DEMO_ACCOUNTS = [
   {
@@ -57,19 +58,27 @@ const HIGHLIGHTS = [
 ];
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { user, loading, login } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  if (loading) {
+    return <PageSplashLoader label="Checking active CampusPass session..." />;
+  }
+
+  if (user) {
+    return <Navigate to={user.role === 'ORGANIZER' ? '/organizer' : '/'} replace />;
+  }
+
   async function performLogin(loginEmail, loginPassword) {
     setError('');
     setSubmitting(true);
     try {
       const loggedUser = await login({ email: loginEmail, password: loginPassword });
-      navigate(loggedUser.role === 'ORGANIZER' ? '/organizer' : '/');
+      navigate(loggedUser.role === 'ORGANIZER' ? '/organizer' : '/', { replace: true });
     } catch (err) {
       setError(err.message || 'Login failed');
     } finally {

@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Loader2, Shield, Ticket, User, UserPlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { PageSplashLoader } from '../components/BrandLoader';
 
 export function RegisterPage() {
-  const { register } = useAuth();
+  const { user, loading, register } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -13,6 +14,14 @@ export function RegisterPage() {
   const [rollNumber, setRollNumber] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  if (loading) {
+    return <PageSplashLoader label="Checking active CampusPass session..." />;
+  }
+
+  if (user) {
+    return <Navigate to={user.role === 'ORGANIZER' ? '/organizer' : '/'} replace />;
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -26,7 +35,7 @@ export function RegisterPage() {
         role,
         rollNumber: role === 'STUDENT' ? rollNumber : undefined,
       });
-      navigate(created.role === 'ORGANIZER' ? '/organizer' : '/');
+      navigate(created.role === 'ORGANIZER' ? '/organizer' : '/', { replace: true });
     } catch (err) {
       setError(err.message || 'Registration failed');
     } finally {
