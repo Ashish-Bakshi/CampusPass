@@ -49,7 +49,7 @@ echo [2/3] Waiting for CampusPass API and Frontend to become ready...
 set /a TRIES=0
 :WAIT_LOOP
 set /a TRIES+=1
-powershell -NoProfile -Command "try { $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:5000/api/health' -TimeoutSec 2; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>nul
+powershell -NoProfile -Command "try { $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:5173/api/health' -TimeoutSec 2; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>nul
 if not errorlevel 1 goto READY
 if %TRIES% GEQ 45 (
   echo [WARNING] Server took longer than expected to respond. Check logs with: %COMPOSE_CMD% logs -f

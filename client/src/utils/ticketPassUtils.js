@@ -43,25 +43,25 @@ export function renderTicketPngBlob({ ticket, holder, svgElementId }) {
         canvas.height = 820;
         const ctx = canvas.getContext('2d');
 
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        ctx.fillStyle = '#4f46e5';
+        ctx.fillStyle = '#0F172A';
         ctx.fillRect(0, 0, canvas.width, 130);
 
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 28px Inter, system-ui, sans-serif';
-        ctx.fillText('CampusPass Digital Ticket', 36, 58);
-        ctx.font = '18px Inter, system-ui, sans-serif';
-        ctx.fillStyle = '#e0e7ff';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 28px "Plus Jakarta Sans", Inter, sans-serif';
+        ctx.fillText('CampusPass Event Ticket', 36, 58);
+        ctx.font = '18px "Plus Jakarta Sans", Inter, sans-serif';
+        ctx.fillStyle = '#CBD5E1';
         ctx.fillText(ticket.event.clubName || '', 36, 94);
 
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 26px Inter, system-ui, sans-serif';
+        ctx.fillStyle = '#18181B';
+        ctx.font = 'bold 26px "Plus Jakarta Sans", Inter, sans-serif';
         ctx.fillText((ticket.event.title || '').slice(0, 40), 36, 185);
 
-        ctx.fillStyle = '#475569';
-        ctx.font = '18px Inter, system-ui, sans-serif';
+        ctx.fillStyle = '#52525B';
+        ctx.font = '18px "Plus Jakarta Sans", Inter, sans-serif';
         ctx.fillText(`Venue: ${ticket.event.venue}`, 36, 224);
         ctx.fillText(
           `Date: ${new Date(ticket.event.eventDate).toLocaleString(undefined, {
@@ -72,17 +72,17 @@ export function renderTicketPngBlob({ ticket, holder, svgElementId }) {
           256
         );
         ctx.fillText(
-          `Holder: ${holder?.name || ''}${holder?.rollNumber ? ` (${holder.rollNumber})` : ''}`,
+          `Attendee: ${holder?.name || ''}${holder?.rollNumber ? ` (${holder.rollNumber})` : ''}`,
           36,
           288
         );
 
         ctx.drawImage(img, 145, 330, 350, 350);
 
-        ctx.fillStyle = '#64748b';
-        ctx.font = '15px monospace';
+        ctx.fillStyle = '#52525B';
+        ctx.font = '15px "JetBrains Mono", monospace';
         ctx.fillText(`PASS ID: ${ticket.id.toUpperCase()}`, 145, 725);
-        ctx.fillText('HMAC-SHA256 VERIFIED PASS', 190, 760);
+        ctx.fillText('VERIFIED CAMPUS EVENT PASS', 185, 760);
 
         URL.revokeObjectURL(url);
         canvas.toBlob((blob) => {

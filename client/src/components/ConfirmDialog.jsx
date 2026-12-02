@@ -15,18 +15,18 @@ export function ConfirmDialog({
 
   const variantConfig = {
     danger: {
-      iconWrap: 'bg-red-100 text-red-600 dark:bg-red-950/60 dark:text-red-400',
-      button: 'bg-red-600 hover:bg-red-700 text-white shadow-red-500/20',
+      iconWrap: 'border border-red-200 bg-red-50 text-red-600',
+      button: 'bg-red-600 hover:bg-red-700 text-white',
       Icon: ShieldAlert,
     },
     warning: {
-      iconWrap: 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
-      button: 'bg-amber-600 hover:bg-amber-700 text-white shadow-amber-500/20',
+      iconWrap: 'border border-amber-200 bg-amber-50 text-amber-700',
+      button: 'bg-[#0F172A] hover:bg-[#1E293B] text-white',
       Icon: AlertTriangle,
     },
-    indigo: {
-      iconWrap: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400',
-      button: 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-500/20',
+    default: {
+      iconWrap: 'border border-[#E4E4E7] bg-[#F4F4F5] text-[#0F172A]',
+      button: 'bg-[#0F172A] hover:bg-[#1E293B] text-white',
       Icon: AlertTriangle,
     },
   };
@@ -35,36 +35,36 @@ export function ConfirmDialog({
   const Icon = cfg.Icon;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl animate-popIn dark:border-slate-800 dark:bg-slate-900">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/35 p-4">
+      <div className="w-full max-w-md rounded-lg border border-[#E4E4E7] bg-white p-6 animate-fadeIn">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${cfg.iconWrap}`}>
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${cfg.iconWrap}`}
+            >
               <Icon className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                {description}
-              </p>
+              <h3 className="text-base font-semibold tracking-tight text-[#18181B]">{title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#52525B]">{description}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+            className="rounded-md p-1 text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-6 flex items-center justify-end gap-2.5">
+        <div className="mt-6 flex items-center justify-end gap-2 border-t border-[#E4E4E7] pt-4">
           <button
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-md border border-[#E4E4E7] bg-white px-4 py-2 text-sm font-medium text-[#18181B] hover:bg-[#F4F4F5]"
           >
             {cancelLabel}
           </button>
@@ -72,7 +72,7 @@ export function ConfirmDialog({
             type="button"
             disabled={loading}
             onClick={onConfirm}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold shadow-md transition disabled:opacity-60 ${cfg.button}`}
+            className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${cfg.button}`}
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {confirmLabel}

@@ -11,9 +11,7 @@ import {
   Hourglass,
   MapPin,
   Maximize2,
-  Radio,
   Share2,
-  ShieldCheck,
   Ticket,
   Trash2,
   X,
@@ -41,24 +39,27 @@ export function MyTicketsPage() {
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelling, setCancelling] = useState(false);
 
-  const loadTickets = useCallback(async ({ silent = false } = {}) => {
-    if (!silent) setLoading(true);
-    else setRefreshing(true);
-    try {
-      const data = await apiRequest('/tickets/my');
-      setTickets(data.tickets || []);
-      setWaitlist(data.waitlist || []);
-    } catch (err) {
-      toast({
-        type: 'error',
-        title: 'Failed to load passes',
-        message: err.message || 'Please try again.',
-      });
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [toast]);
+  const loadTickets = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!silent) setLoading(true);
+      else setRefreshing(true);
+      try {
+        const data = await apiRequest('/tickets/my');
+        setTickets(data.tickets || []);
+        setWaitlist(data.waitlist || []);
+      } catch (err) {
+        toast({
+          type: 'error',
+          title: 'Failed to load passes',
+          message: err.message || 'Please try again.',
+        });
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [toast]
+  );
 
   useEffect(() => {
     loadTickets();
@@ -71,8 +72,8 @@ export function MyTicketsPage() {
       if (data.promotedUserId === user?.id) {
         toast({
           type: 'success',
-          title: 'Promoted from Waitlist!',
-          message: `You now have a confirmed QR pass for "${data.eventTitle}".`,
+          title: 'Seat confirmed from waitlist',
+          message: `You now have a confirmed pass for "${data.eventTitle}".`,
           duration: 6000,
         });
       }
@@ -86,7 +87,7 @@ export function MyTicketsPage() {
       setCopiedId(ticket.id);
       toast({
         type: 'success',
-        title: 'QR Token Copied',
+        title: 'Pass code copied',
         message: 'Ready to paste into the Gate Scanner.',
       });
       setTimeout(() => setCopiedId(null), 2000);
@@ -94,7 +95,7 @@ export function MyTicketsPage() {
       toast({
         type: 'error',
         title: 'Clipboard blocked',
-        message: 'Could not copy token to clipboard.',
+        message: 'Could not copy pass code to clipboard.',
       });
     }
   }
@@ -124,7 +125,7 @@ export function MyTicketsPage() {
       });
       toast({
         type: 'info',
-        title: 'Pass Cancelled',
+        title: 'Pass cancelled',
         message: res.message || 'Your seat has been released.',
       });
       setCancelTarget(null);
@@ -143,7 +144,7 @@ export function MyTicketsPage() {
   async function handleLeaveWaitlist(eventId) {
     try {
       await apiRequest(`/events/${eventId}/waitlist`, { method: 'DELETE' });
-      toast({ type: 'info', title: 'Left Waitlist', message: 'Removed from queue.' });
+      toast({ type: 'info', title: 'Left waitlist', message: 'Removed from the waitlist.' });
       await loadTickets({ silent: true });
     } catch (err) {
       toast({ type: 'error', title: 'Failed', message: err.message });
@@ -151,158 +152,152 @@ export function MyTicketsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <TopProgressBar active={refreshing} />
 
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-8 flex flex-col gap-3 border-b border-[#E4E4E7] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
-              My Digital QR Passes
-            </h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-              <Radio
-                className={`h-3 w-3 ${
-                  sseStatus === 'live' ? 'animate-pulse text-emerald-500' : 'text-amber-500'
-                }`}
-              />
-              {sseStatus === 'live' ? 'Live' : 'Sync'}
-            </span>
+          <div className="flex items-center gap-2 text-xs font-medium text-[#52525B]">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                sseStatus === 'live' ? 'bg-[#2563EB]' : 'bg-amber-500'
+              }`}
+            />
+            <span>{sseStatus === 'live' ? 'Live check-in status' : 'Syncing...'}</span>
           </div>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Cryptographically signed HMAC-SHA256 passes for instant venue gate entry.
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#18181B] sm:text-3xl">
+            My Event Passes
+          </h1>
+          <p className="mt-1 text-sm text-[#52525B]">
+            Show your QR code at the venue entrance, save a PNG copy, or share directly to a phone.
           </p>
         </div>
         <Link
           to="/"
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="inline-flex items-center justify-center self-start rounded-md border border-[#E4E4E7] bg-white px-4 py-2 text-sm font-medium text-[#18181B] hover:bg-[#F4F4F5] sm:self-auto"
         >
-          Browse More Events
+          Browse Events
         </Link>
       </div>
 
       {loading ? (
         <TicketSkeleton count={2} />
       ) : tickets.length === 0 && waitlist.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-slate-800 dark:bg-slate-900">
-          <Ticket className="mx-auto h-10 w-10 text-slate-400" />
-          <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-white">
-            No passes or waitlist entries yet
-          </h3>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Reserve a seat at an upcoming event to receive your digital QR pass.
+        <div className="rounded-lg border border-dashed border-[#E4E4E7] bg-white py-16 text-center">
+          <Ticket className="mx-auto h-8 w-8 text-[#A1A1AA]" />
+          <h3 className="mt-3 text-sm font-semibold text-[#18181B]">No passes yet</h3>
+          <p className="mt-1 text-xs text-[#52525B]">
+            Reserve a seat at an upcoming event to receive your digital pass.
           </p>
           <Link
             to="/"
-            className="mt-4 inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            className="mt-4 inline-flex items-center rounded-md bg-[#0F172A] px-4 py-2 text-xs font-medium text-white hover:bg-[#1E293B]"
           >
             Explore Events
           </Link>
         </div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-10">
           {tickets.length > 0 && (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              {tickets.map((ticket, idx) => {
+            <div className="space-y-4">
+              {tickets.map((ticket) => {
                 const cat = getCategoryStyle(ticket.event.category);
                 return (
                   <div
                     key={ticket.id}
-                    style={{ animationDelay: `${idx * 65}ms` }}
-                    className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl animate-fadeSlideUp dark:border-slate-800 dark:bg-slate-900 sm:flex-row"
+                    className="flex flex-col overflow-hidden rounded-lg border border-[#E4E4E7] bg-white sm:flex-row"
                   >
-                    {/* Left QR Stub */}
-                    <div className="relative flex flex-col items-center justify-center border-b border-dashed border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-950/60 sm:w-56 sm:shrink-0 sm:border-b-0 sm:border-r">
-                      <div className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${cat.accent}`} />
-
+                    {/* Left QR Pane */}
+                    <div className="flex flex-col items-center justify-center border-b border-[#E4E4E7] bg-[#FAFAFA] p-6 sm:w-56 sm:shrink-0 sm:border-b-0 sm:border-r">
                       <button
                         type="button"
                         onClick={() => setBrightTicket(ticket)}
-                        title="Open Gate Bright Mode"
-                        className="group/qr relative rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200 transition hover:scale-[1.03] hover:ring-indigo-400"
+                        title="Expand QR for gate scanning"
+                        className="group relative rounded-md border border-[#E4E4E7] bg-white p-3 transition-colors hover:border-[#0F172A]"
                       >
                         <QRCodeSVG
                           id={`qr-svg-${ticket.id}`}
                           value={ticket.qrToken}
-                          size={146}
+                          size={140}
                           level="M"
                           includeMargin={false}
                         />
-                        <span className="absolute bottom-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-lg bg-slate-900/80 text-white opacity-0 transition group-hover/qr:opacity-100">
-                          <Maximize2 className="h-3.5 w-3.5" />
+                        <span className="absolute bottom-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded bg-[#0F172A] text-white opacity-0 transition-opacity group-hover:opacity-100">
+                          <Maximize2 className="h-3 w-3" />
                         </span>
                       </button>
 
-                      <span className="mt-3 font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                        ID: {ticket.id.slice(0, 8).toUpperCase()}
-                      </span>
-                      <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                        <ShieldCheck className="h-3 w-3" />
-                        HMAC-SHA256
+                      <span className="mt-3 font-mono text-[11px] font-medium text-[#52525B]">
+                        #{ticket.id.slice(0, 8).toUpperCase()}
                       </span>
                     </div>
 
-                    {/* Right Ticket Details */}
+                    {/* Right Details Pane */}
                     <div className="flex flex-1 flex-col justify-between p-6">
                       <div>
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cat.badge}`}>
-                            {ticket.event.clubName}
-                          </span>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className={`rounded border px-2 py-0.5 text-xs font-medium ${cat.badge}`}>
+                              {ticket.event.category || 'General'}
+                            </span>
+                            <span className="text-xs font-medium text-[#52525B]">
+                              {ticket.event.clubName}
+                            </span>
+                          </div>
 
                           {ticket.checkedIn ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
                               <CheckCircle2 className="h-3.5 w-3.5" />
-                              Checked In
+                              Checked in
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/70 dark:text-amber-300">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-[#2563EB]">
                               <Clock className="h-3.5 w-3.5" />
-                              Ready for Gate
+                              Ready for entry
                             </span>
                           )}
                         </div>
 
-                        <h2 className="mt-2.5 text-lg font-bold text-slate-900 dark:text-white">
+                        <h2 className="mt-3 text-lg font-bold tracking-tight text-[#18181B]">
                           {ticket.event.title}
                         </h2>
 
-                        <div className="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                          <div className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-slate-400" />
-                            <span>
-                              {new Date(ticket.event.eventDate).toLocaleString(undefined, {
-                                dateStyle: 'medium',
-                                timeStyle: 'short',
-                              })}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4 text-slate-400" />
-                            <span>{ticket.event.venue}</span>
-                          </div>
+                        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-xs text-[#52525B]">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Calendar className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                            {new Date(ticket.event.eventDate).toLocaleString(undefined, {
+                              dateStyle: 'medium',
+                              timeStyle: 'short',
+                            })}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <MapPin className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                            {ticket.event.venue}
+                          </span>
                         </div>
 
-                        <div className="mt-3 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E4E7] pt-3 text-xs text-[#52525B]">
                           <div>
-                            <span className="font-semibold text-slate-900 dark:text-white">
-                              {user?.name}
-                            </span>
-                            {user?.rollNumber ? ` • ${user.rollNumber}` : ''}
+                            <span className="font-medium text-[#18181B]">{user?.name}</span>
+                            {user?.rollNumber ? (
+                              <span className="font-mono"> · {user.rollNumber}</span>
+                            ) : (
+                              ''
+                            )}
                           </div>
                           {ticket.checkedIn && ticket.checkedInAt && (
-                            <div className="mt-0.5 font-medium text-emerald-700 dark:text-emerald-400">
-                              Gate verified at {new Date(ticket.checkedInAt).toLocaleString()}
+                            <div className="font-mono text-emerald-700">
+                              Checked in {new Date(ticket.checkedInAt).toLocaleString()}
                             </div>
                           )}
                         </div>
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-center gap-2 pt-2">
+                      <div className="mt-5 flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setShareTicket(ticket)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+                          className="inline-flex items-center gap-1.5 rounded-md bg-[#0F172A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E293B]"
                         >
                           <Share2 className="h-3.5 w-3.5" />
                           Share
@@ -311,16 +306,16 @@ export function MyTicketsPage() {
                         <button
                           type="button"
                           onClick={() => handleDownloadPng(ticket)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
                         >
-                          <Download className="h-3.5 w-3.5" />
+                          <Download className="h-3.5 w-3.5 text-[#52525B]" />
                           Save PNG
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleCopyToken(ticket)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
                         >
                           {copiedId === ticket.id ? (
                             <>
@@ -329,7 +324,7 @@ export function MyTicketsPage() {
                             </>
                           ) : (
                             <>
-                              <Copy className="h-3.5 w-3.5" />
+                              <Copy className="h-3.5 w-3.5 text-[#52525B]" />
                               Copy Token
                             </>
                           )}
@@ -339,7 +334,7 @@ export function MyTicketsPage() {
                           <button
                             type="button"
                             onClick={() => setCancelTarget(ticket)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-red-600 hover:border-red-200 hover:bg-red-50"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             Cancel
@@ -353,41 +348,41 @@ export function MyTicketsPage() {
             </div>
           )}
 
-          {/* Active Waitlist Entries */}
+          {/* Active Waitlist */}
           {waitlist.length > 0 && (
-            <div>
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
-                <Hourglass className="h-5 w-5 text-amber-500" />
-                My Active Waitlist Queue
+            <div className="space-y-3">
+              <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#52525B]">
+                <Hourglass className="h-4 w-4" />
+                Active Waitlist
               </h2>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="divide-y divide-[#E4E4E7] rounded-lg border border-[#E4E4E7] bg-white">
                 {waitlist.map((w) => (
                   <div
                     key={w.id}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/60 dark:bg-amber-950/30"
+                    className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="rounded-full bg-amber-500 px-2.5 py-0.5 font-mono text-xs font-bold text-white">
-                          Queue #{w.position}
+                        <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800">
+                          Position #{w.position}
                         </span>
-                        <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                        <span className="text-xs font-medium text-[#52525B]">
                           {w.event.clubName}
                         </span>
                       </div>
-                      <h3 className="mt-1.5 font-bold text-slate-900 dark:text-white">
+                      <h3 className="mt-1.5 text-base font-semibold text-[#18181B]">
                         {w.event.title}
                       </h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-400">
-                        Auto-promotes instantly if a seat opens &bull; {w.event.venue}
+                      <p className="text-xs text-[#52525B]">
+                        You will be confirmed automatically if a seat opens · {w.event.venue}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleLeaveWaitlist(w.eventId)}
-                      className="shrink-0 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-slate-900 dark:text-amber-300"
+                      className="shrink-0 self-start rounded-md border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5] sm:self-auto"
                     >
-                      Leave
+                      Leave Waitlist
                     </button>
                   </div>
                 ))}
@@ -397,37 +392,38 @@ export function MyTicketsPage() {
         </div>
       )}
 
-      {/* Fullscreen Gate Bright Mode Modal */}
+      {/* Expanded Gate QR Modal */}
       {brightTicket && (
-        <div className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md">
-          <div className="relative w-full max-w-sm rounded-3xl bg-white p-7 text-center text-slate-900 shadow-2xl animate-popIn">
+        <div className="fixed inset-0 z-[75] flex items-center justify-center bg-black/50 p-4">
+          <div className="relative w-full max-w-sm rounded-lg border border-[#E4E4E7] bg-white p-6 text-center animate-fadeIn">
             <button
               type="button"
               onClick={() => setBrightTicket(null)}
-              className="absolute right-4 top-4 rounded-xl bg-slate-100 p-2 text-slate-600 hover:bg-slate-200"
+              className="absolute right-4 top-4 rounded-md p-1.5 text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
 
-            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              GATE BRIGHT MODE
+            <span className="inline-block rounded border border-[#E4E4E7] bg-[#FAFAFA] px-2.5 py-0.5 text-[11px] font-medium text-[#52525B]">
+              ENTRY PASS
             </span>
-            <h3 className="mt-3 text-xl font-extrabold">{brightTicket.event.title}</h3>
-            <p className="mt-1 text-xs text-slate-500">
+            <h3 className="mt-3 text-lg font-bold tracking-tight text-[#18181B]">
+              {brightTicket.event.title}
+            </h3>
+            <p className="mt-1 text-xs text-[#52525B]">
               {user?.name}
-              {user?.rollNumber ? ` • ${user.rollNumber}` : ''}
+              {user?.rollNumber ? ` · ${user.rollNumber}` : ''}
             </p>
 
-            <div className="mx-auto mt-5 inline-block rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-inner">
-              <QRCodeSVG value={brightTicket.qrToken} size={230} level="M" includeMargin={false} />
+            <div className="mx-auto mt-5 inline-block rounded-md border border-[#E4E4E7] bg-white p-4">
+              <QRCodeSVG value={brightTicket.qrToken} size={220} level="M" includeMargin={false} />
             </div>
 
-            <div className="mt-4 font-mono text-xs text-slate-500">
-              PASS ID: {brightTicket.id.slice(0, 12).toUpperCase()}
+            <div className="mt-4 font-mono text-xs text-[#52525B]">
+              PASS #{brightTicket.id.slice(0, 12).toUpperCase()}
             </div>
 
-            <div className="mt-5 flex items-center justify-center gap-2">
+            <div className="mt-5 flex items-center justify-center gap-2 border-t border-[#E4E4E7] pt-4">
               <button
                 type="button"
                 onClick={() => {
@@ -435,17 +431,17 @@ export function MyTicketsPage() {
                   setBrightTicket(null);
                   setShareTicket(t);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#0F172A] px-4 py-2 text-xs font-medium text-white hover:bg-[#1E293B]"
               >
                 <Share2 className="h-3.5 w-3.5" />
-                Share Pass
+                Share
               </button>
               <button
                 type="button"
                 onClick={() => handleDownloadPng(brightTicket)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-4 py-2 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3.5 w-3.5 text-[#52525B]" />
                 Save PNG
               </button>
             </div>
@@ -463,14 +459,14 @@ export function MyTicketsPage() {
       <ConfirmDialog
         open={Boolean(cancelTarget)}
         variant="danger"
-        title="Cancel Digital Pass?"
+        title="Cancel this pass?"
         description={
           cancelTarget
-            ? `Are you sure you want to release your seat for "${cancelTarget.event.title}"? If anyone is on the waitlist, the #1 student will be promoted immediately.`
+            ? `Release your seat for "${cancelTarget.event.title}"? If another student is on the waitlist, they will receive the seat automatically.`
             : ''
         }
-        confirmLabel="Release Seat"
-        cancelLabel="Keep Pass"
+        confirmLabel="Release seat"
+        cancelLabel="Keep pass"
         loading={cancelling}
         onCancel={() => setCancelTarget(null)}
         onConfirm={confirmCancelPass}

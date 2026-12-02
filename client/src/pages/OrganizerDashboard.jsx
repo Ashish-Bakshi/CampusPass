@@ -11,7 +11,6 @@ import {
   MapPin,
   Plus,
   QrCode,
-  Radio,
   ShieldCheck,
   Trash2,
   Users,
@@ -39,33 +38,35 @@ export function OrganizerDashboard() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  // Interactive HMAC Security Lab Inspector state
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [inspectorToken, setInspectorToken] = useState('');
   const [inspectorResult, setInspectorResult] = useState(null);
   const [inspecting, setInspecting] = useState(false);
 
-  const loadDashboard = useCallback(async ({ silent = false } = {}) => {
-    if (!silent) setLoading(true);
-    else setRefreshing(true);
-    try {
-      const [eventsRes, analyticsRes] = await Promise.all([
-        apiRequest('/events?mine=true'),
-        apiRequest('/events/analytics/overview'),
-      ]);
-      setEvents(eventsRes.events || []);
-      setAnalytics(analyticsRes);
-    } catch (err) {
-      toast({
-        type: 'error',
-        title: 'Failed to load organizer console',
-        message: err.message || 'Please check your connection.',
-      });
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [toast]);
+  const loadDashboard = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!silent) setLoading(true);
+      else setRefreshing(true);
+      try {
+        const [eventsRes, analyticsRes] = await Promise.all([
+          apiRequest('/events?mine=true'),
+          apiRequest('/events/analytics/overview'),
+        ]);
+        setEvents(eventsRes.events || []);
+        setAnalytics(analyticsRes);
+      } catch (err) {
+        toast({
+          type: 'error',
+          title: 'Failed to load organizer console',
+          message: err.message || 'Please check your connection.',
+        });
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [toast]
+  );
 
   useEffect(() => {
     loadDashboard();
@@ -78,7 +79,7 @@ export function OrganizerDashboard() {
     onTicketCheckedIn: (data) => {
       toast({
         type: 'success',
-        title: 'Gate Check-In Verified',
+        title: 'Gate check-in verified',
         message: `${data.studentName || 'Student'} checked into ${data.eventTitle || 'event'}`,
       });
       void loadDashboard({ silent: true });
@@ -87,8 +88,8 @@ export function OrganizerDashboard() {
     onWaitlistPromoted: (data) => {
       toast({
         type: 'info',
-        title: 'Waitlist Auto-Promotion',
-        message: `${data.promotedStudentName} was promoted into "${data.eventTitle}"`,
+        title: 'Waitlist seat assigned',
+        message: `${data.promotedStudentName} was confirmed for "${data.eventTitle}"`,
       });
       void loadDashboard({ silent: true });
     },
@@ -120,13 +121,13 @@ export function OrganizerDashboard() {
         method: 'PUT',
         body: payload,
       });
-      toast({ type: 'success', title: 'Event Updated', message: `"${payload.title}" saved.` });
+      toast({ type: 'success', title: 'Event updated', message: `"${payload.title}" saved.` });
     } else {
       await apiRequest('/events', {
         method: 'POST',
         body: payload,
       });
-      toast({ type: 'success', title: 'Event Created', message: `"${payload.title}" is now live.` });
+      toast({ type: 'success', title: 'Event published', message: `"${payload.title}" is live.` });
     }
     await loadDashboard({ silent: true });
   }
@@ -138,7 +139,7 @@ export function OrganizerDashboard() {
       await apiRequest(`/events/${deleteTarget.id}`, { method: 'DELETE' });
       toast({
         type: 'info',
-        title: 'Event Deleted',
+        title: 'Event deleted',
         message: `"${deleteTarget.title}" was removed.`,
       });
       setDeleteTarget(null);
@@ -163,7 +164,7 @@ export function OrganizerDashboard() {
       });
       setInspectorResult(res);
     } catch (err) {
-      toast({ type: 'error', title: 'Inspector failed', message: err.message });
+      toast({ type: 'error', title: 'Verification failed', message: err.message });
     } finally {
       setInspecting(false);
     }
@@ -175,45 +176,44 @@ export function OrganizerDashboard() {
       : 0;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <TopProgressBar active={refreshing} />
 
       {/* Header */}
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-8 flex flex-col gap-4 border-b border-[#E4E4E7] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
-              Organizer Command Center
-            </h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-              <Radio
-                className={`h-3 w-3 ${
-                  sseStatus === 'live' ? 'animate-pulse text-emerald-500' : 'text-amber-500'
-                }`}
-              />
-              {sseStatus === 'live' ? 'Live Telemetry' : 'Reconnecting'}
-            </span>
+          <div className="flex items-center gap-2 text-xs font-medium text-[#52525B]">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                sseStatus === 'live' ? 'bg-[#2563EB]' : 'bg-amber-500'
+              }`}
+            />
+            <span>{sseStatus === 'live' ? 'Live updates active' : 'Reconnecting...'}</span>
           </div>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Track live occupancy, FIFO waitlists, cryptographic scan audits, and gate throughput.
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#18181B] sm:text-3xl">
+            Organizer Console
+          </h1>
+          <p className="mt-1 text-sm text-[#52525B]">
+            Publish events, monitor registrations and waitlists, export attendee sheets, and scan
+            passes.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setInspectorOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3.5 py-2 text-sm font-medium text-[#18181B] hover:bg-[#F4F4F5]"
           >
-            <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            HMAC Lab
+            <ShieldCheck className="h-4 w-4 text-[#52525B]" />
+            Pass Checker
           </button>
 
           <Link
             to="/scanner"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3.5 py-2 text-sm font-medium text-[#18181B] hover:bg-[#F4F4F5]"
           >
-            <QrCode className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <QrCode className="h-4 w-4 text-[#52525B]" />
             Gate Scanner
           </Link>
 
@@ -223,7 +223,7 @@ export function OrganizerDashboard() {
               setEditingEvent(null);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 hover:brightness-110"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#0F172A] px-4 py-2 text-sm font-medium text-white hover:bg-[#1E293B]"
           >
             <Plus className="h-4 w-4" />
             Create Event
@@ -231,71 +231,55 @@ export function OrganizerDashboard() {
         </div>
       </div>
 
-      {/* KPI Summary */}
+      {/* KPI Summary Strip */}
       {loading ? (
         <div className="mb-8">
           <StatsSkeleton />
         </div>
       ) : (
-        <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm animate-fadeSlideUp dark:border-slate-800 dark:bg-slate-900">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Active Events
-            </div>
-            <div className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
+        <div className="mb-8 grid grid-cols-2 divide-y divide-[#E4E4E7] rounded-lg border border-[#E4E4E7] bg-white lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+          <div className="p-6">
+            <div className="text-xs font-medium text-[#52525B]">Active Events</div>
+            <div className="mt-1.5 font-mono text-2xl font-semibold text-[#18181B]">
               <AnimatedNumber value={summary.totalEvents} />
             </div>
-            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              {summary.totalWaitlist} total waitlisted
+            <div className="mt-1 font-mono text-xs text-[#52525B]">
+              {summary.totalWaitlist} waitlisted
             </div>
           </div>
 
-          <div
-            style={{ animationDelay: '60ms' }}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm animate-fadeSlideUp dark:border-slate-800 dark:bg-slate-900"
-          >
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Seats Reserved
-            </div>
-            <div className="mt-2 text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">
+          <div className="p-6">
+            <div className="text-xs font-medium text-[#52525B]">Seats Reserved</div>
+            <div className="mt-1.5 font-mono text-2xl font-semibold text-[#2563EB]">
               <AnimatedNumber value={summary.totalRegistered} />
-              <span className="text-lg font-medium text-slate-400"> / {summary.totalCapacity}</span>
+              <span className="text-base font-normal text-[#A1A1AA]">
+                {' '}
+                / {summary.totalCapacity}
+              </span>
             </div>
-            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <div className="mt-1 text-xs text-[#52525B]">
               {summary.totalCapacity > 0
-                ? `${Math.round((summary.totalRegistered / summary.totalCapacity) * 100)}% capacity utilized`
+                ? `${Math.round((summary.totalRegistered / summary.totalCapacity) * 100)}% capacity filled`
                 : 'No capacity yet'}
             </div>
           </div>
 
-          <div
-            style={{ animationDelay: '120ms' }}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm animate-fadeSlideUp dark:border-slate-800 dark:bg-slate-900"
-          >
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Gate Check-Ins
-            </div>
-            <div className="mt-2 text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
+          <div className="p-6">
+            <div className="text-xs font-medium text-[#52525B]">Gate Check-Ins</div>
+            <div className="mt-1.5 font-mono text-2xl font-semibold text-emerald-700">
               <AnimatedNumber value={summary.totalCheckedIn} />
             </div>
-            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Real-time verified entries
-            </div>
+            <div className="mt-1 text-xs text-[#52525B]">Verified venue entries</div>
           </div>
 
-          <div
-            style={{ animationDelay: '180ms' }}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm animate-fadeSlideUp dark:border-slate-800 dark:bg-slate-900"
-          >
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Check-In Rate
-            </div>
-            <div className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
+          <div className="p-6">
+            <div className="text-xs font-medium text-[#52525B]">Attendance Rate</div>
+            <div className="mt-1.5 font-mono text-2xl font-semibold text-[#18181B]">
               <AnimatedNumber value={checkInRate} suffix="%" />
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E4E4E7]">
               <div
-                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                className="h-full rounded-full bg-[#0F172A] transition-all duration-300"
                 style={{ width: `${checkInRate}%` }}
               />
             </div>
@@ -303,55 +287,58 @@ export function OrganizerDashboard() {
         </div>
       )}
 
-      {/* Analytics + Live Scan Telemetry Row */}
+      {/* Split Analytics & Activity */}
       {!loading && analytics && events.length > 0 && (
         <div className="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Occupancy & Check-in Breakdown Chart */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-7">
-            <div className="mb-4 flex items-center justify-between">
+          <div className="rounded-lg border border-[#E4E4E7] bg-white p-6 lg:col-span-7">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E4E7] pb-4">
               <div>
-                <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-                  <BarChart3 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                  Capacity vs. Check-Ins by Event
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-[#18181B]">
+                  <BarChart3 className="h-4 w-4 text-[#52525B]" />
+                  Capacity vs. Check-Ins
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Live comparison of seat fill rate and verified gate arrivals
+                <p className="mt-0.5 text-xs text-[#52525B]">
+                  Seat fill rate and gate arrivals per event
                 </p>
               </div>
-              <div className="flex items-center gap-3 text-[11px] font-semibold">
-                <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-indigo-500" />
-                  Registered
+              <div className="flex items-center gap-4 text-xs text-[#52525B]">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm bg-[#0F172A]" />
+                  Reserved
                 </span>
-                <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
-                  Checked In
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm bg-emerald-600" />
+                  Checked in
                 </span>
               </div>
             </div>
 
             <div className="space-y-4">
               {(analytics.perEvent || []).map((evt) => {
-                const regPct = Math.min(100, Math.round((evt.registeredCount / Math.max(1, evt.capacity)) * 100));
-                const checkPct = Math.min(100, Math.round((evt.checkedInCount / Math.max(1, evt.capacity)) * 100));
+                const regPct = Math.min(
+                  100,
+                  Math.round((evt.registeredCount / Math.max(1, evt.capacity)) * 100)
+                );
+                const checkPct = Math.min(
+                  100,
+                  Math.round((evt.checkedInCount / Math.max(1, evt.capacity)) * 100)
+                );
                 return (
                   <div key={evt.id} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="truncate font-semibold text-slate-800 dark:text-slate-200">
-                        {evt.title}
-                      </span>
-                      <span className="ml-2 shrink-0 font-mono text-slate-500 dark:text-slate-400">
-                        {evt.checkedInCount} in &bull; {evt.registeredCount}/{evt.capacity}
+                      <span className="truncate font-medium text-[#18181B]">{evt.title}</span>
+                      <span className="ml-2 shrink-0 font-mono text-[#52525B]">
+                        {evt.checkedInCount} in · {evt.registeredCount}/{evt.capacity}
                         {evt.waitlistCount > 0 ? ` (+${evt.waitlistCount} WL)` : ''}
                       </span>
                     </div>
-                    <div className="relative h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                    <div className="relative h-2 w-full overflow-hidden rounded-full bg-[#F4F4F5]">
                       <div
-                        className="absolute inset-y-0 left-0 rounded-full bg-indigo-500/85 transition-all duration-500"
+                        className="absolute inset-y-0 left-0 rounded-full bg-[#0F172A] transition-all duration-300"
                         style={{ width: `${regPct}%` }}
                       />
                       <div
-                        className="absolute inset-y-0 left-0 rounded-full bg-emerald-500 transition-all duration-500"
+                        className="absolute inset-y-0 left-0 rounded-full bg-emerald-600 transition-all duration-300"
                         style={{ width: `${checkPct}%` }}
                       />
                     </div>
@@ -361,71 +348,57 @@ export function OrganizerDashboard() {
             </div>
           </div>
 
-          {/* Live Security & Gate Scan Feed */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-              <Activity className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              Gate Scan Audit Stream
-            </h2>
+          <div className="rounded-lg border border-[#E4E4E7] bg-white p-6 lg:col-span-5">
+            <div className="mb-4 flex items-center justify-between border-b border-[#E4E4E7] pb-4">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-[#18181B]">
+                <Activity className="h-4 w-4 text-[#52525B]" />
+                Recent Gate Activity
+              </h2>
+              <span className="font-mono text-xs text-[#52525B]">
+                {(analytics.recentScans || []).length} scans
+              </span>
+            </div>
 
-            <div className="mt-3 grid grid-cols-4 gap-2 text-center">
+            <div className="mb-4 grid grid-cols-4 divide-x divide-[#E4E4E7] rounded-md border border-[#E4E4E7] bg-[#FAFAFA] text-center">
               {[
-                {
-                  key: 'VALID',
-                  label: 'Valid',
-                  cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
-                },
-                {
-                  key: 'ALREADY_CHECKED_IN',
-                  label: 'Repeat',
-                  cls: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
-                },
-                {
-                  key: 'WRONG_EVENT',
-                  label: 'Wrong',
-                  cls: 'bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300',
-                },
-                {
-                  key: 'INVALID',
-                  label: 'Tamper',
-                  cls: 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300',
-                },
+                { key: 'VALID', label: 'Valid', cls: 'text-emerald-700' },
+                { key: 'ALREADY_CHECKED_IN', label: 'Repeat', cls: 'text-amber-700' },
+                { key: 'WRONG_EVENT', label: 'Wrong', cls: 'text-[#52525B]' },
+                { key: 'INVALID', label: 'Invalid', cls: 'text-red-600' },
               ].map((b) => (
-                <div key={b.key} className={`rounded-xl p-2 ${b.cls}`}>
-                  <div className="text-lg font-extrabold">
+                <div key={b.key} className="py-2">
+                  <div className={`font-mono text-base font-semibold ${b.cls}`}>
                     {analytics.scanBreakdown?.[b.key] || 0}
                   </div>
-                  <div className="text-[10px] font-bold uppercase">{b.label}</div>
+                  <div className="text-[10px] font-medium uppercase text-[#52525B]">{b.label}</div>
                 </div>
               ))}
             </div>
 
-            <div className="mt-4 max-h-44 space-y-2 overflow-y-auto pr-1">
+            <div className="max-h-44 divide-y divide-[#E4E4E7] overflow-y-auto">
               {(analytics.recentScans || []).length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200 py-8 text-center text-xs text-slate-400 dark:border-slate-800">
-                  No gate scans yet. Scan a pass in Gate Scanner to watch live telemetry here.
+                <div className="py-8 text-center text-xs text-[#52525B]">
+                  No gate check-ins recorded yet.
                 </div>
               ) : (
                 analytics.recentScans.map((scan) => (
                   <div
                     key={scan.id}
-                    className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs dark:bg-slate-800/60"
+                    className="flex items-center justify-between gap-2 py-2.5 text-xs"
                   >
                     <div className="min-w-0">
-                      <div className="truncate font-semibold text-slate-800 dark:text-slate-200">
-                        {scan.studentName || scan.reason || 'Scan Attempt'}
+                      <div className="truncate font-medium text-[#18181B]">
+                        {scan.studentName || scan.reason || 'Scan attempt'}
                       </div>
-                      <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                        {scan.eventTitle}
-                      </div>
+                      <div className="truncate text-[11px] text-[#52525B]">{scan.eventTitle}</div>
                     </div>
                     <span
-                      className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                      className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase ${
                         scan.status === 'VALID'
-                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                           : scan.status === 'ALREADY_CHECKED_IN'
-                            ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'
-                            : 'bg-red-100 text-red-700 dark:bg-red-950/70 dark:text-red-300'
+                            ? 'border-amber-200 bg-amber-50 text-amber-800'
+                            : 'border-red-200 bg-red-50 text-red-700'
                       }`}
                     >
                       {scan.status}
@@ -438,17 +411,15 @@ export function OrganizerDashboard() {
         </div>
       )}
 
-      {/* Events List */}
+      {/* Events Directory */}
       {loading ? (
         <EventCardSkeleton count={3} />
       ) : events.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-slate-800 dark:bg-slate-900">
-          <Calendar className="mx-auto h-10 w-10 text-slate-400" />
-          <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-white">
-            No events created yet
-          </h3>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Create your first campus event to start accepting student registrations.
+        <div className="rounded-lg border border-dashed border-[#E4E4E7] bg-white py-16 text-center">
+          <Calendar className="mx-auto h-8 w-8 text-[#A1A1AA]" />
+          <h3 className="mt-3 text-sm font-semibold text-[#18181B]">No events created yet</h3>
+          <p className="mt-1 text-xs text-[#52525B]">
+            Create your first campus event to start accepting registrations.
           </p>
           <button
             type="button"
@@ -456,15 +427,15 @@ export function OrganizerDashboard() {
               setEditingEvent(null);
               setModalOpen(true);
             }}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#0F172A] px-4 py-2 text-xs font-medium text-white hover:bg-[#1E293B]"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             Create Event
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
-          {events.map((event, idx) => {
+        <div className="divide-y divide-[#E4E4E7] rounded-lg border border-[#E4E4E7] bg-white">
+          {events.map((event) => {
             const pct = Math.min(
               100,
               Math.round((event.registeredCount / Math.max(1, event.capacity)) * 100)
@@ -474,107 +445,105 @@ export function OrganizerDashboard() {
             return (
               <div
                 key={event.id}
-                style={{ animationDelay: `${idx * 50}ms` }}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md animate-fadeSlideUp dark:border-slate-800 dark:bg-slate-900"
+                className="flex flex-col gap-5 p-6 transition-colors hover:bg-[#FAFAFA] lg:flex-row lg:items-center lg:justify-between"
               >
-                <div className={`h-1 w-full bg-gradient-to-r ${cat.accent}`} />
-                <div className="flex flex-col gap-4 p-6 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cat.badge}`}>
-                        {event.category || 'General'}
-                      </span>
-                      <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                        {event.clubName}
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        {event.checkedInCount || 0} checked in
-                      </span>
-                      {event.waitlistCount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className={`rounded border px-2 py-0.5 font-medium ${cat.badge}`}>
+                      {event.category || 'General'}
+                    </span>
+                    <span className="font-medium text-[#18181B]">{event.clubName}</span>
+                    <span className="text-[#A1A1AA]">·</span>
+                    <span className="inline-flex items-center gap-1 font-mono text-emerald-700">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      {event.checkedInCount || 0} checked in
+                    </span>
+                    {event.waitlistCount > 0 && (
+                      <>
+                        <span className="text-[#A1A1AA]">·</span>
+                        <span className="inline-flex items-center gap-1 font-mono text-amber-700">
                           <Hourglass className="h-3.5 w-3.5" />
                           {event.waitlistCount} waitlisted
                         </span>
-                      )}
-                    </div>
+                      </>
+                    )}
+                  </div>
 
-                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                      {event.title}
-                    </h2>
-                    <p className="max-w-3xl text-sm text-slate-600 dark:text-slate-300">
-                      {event.description}
-                    </p>
+                  <h2 className="text-lg font-semibold tracking-tight text-[#18181B]">
+                    {event.title}
+                  </h2>
+                  <p className="max-w-2xl text-sm text-[#52525B]">{event.description}</p>
 
-                    <div className="flex flex-wrap gap-x-6 gap-y-1 pt-1 text-xs text-slate-500 dark:text-slate-400">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Calendar className="h-4 w-4 text-slate-400" />
-                        {new Date(event.eventDate).toLocaleString(undefined, {
-                          dateStyle: 'medium',
-                          timeStyle: 'short',
-                        })}{' '}
+                  <div className="flex flex-wrap gap-x-6 gap-y-1 pt-1 text-xs text-[#52525B]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                      {new Date(event.eventDate).toLocaleString(undefined, {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })}{' '}
+                      <span className="font-mono text-[#A1A1AA]">
                         ({event.durationMinutes || 120}m)
                       </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="h-4 w-4 text-slate-400" />
-                        {event.venue}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
-                        <Users className="h-4 w-4 text-indigo-500" />
-                        {event.registeredCount} / {event.capacity} seats ({pct}%)
-                      </span>
-                    </div>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                      {event.venue}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-mono font-medium text-[#18181B]">
+                      <Users className="h-3.5 w-3.5 text-[#52525B]" />
+                      {event.registeredCount}/{event.capacity} ({pct}%)
+                    </span>
                   </div>
+                </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setAttendeesEvent(event)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700"
-                    >
-                      <Users className="h-3.5 w-3.5" />
-                      Attendees &amp; Logs
-                    </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAttendeesEvent(event)}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#0F172A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E293B]"
+                  >
+                    <Users className="h-3.5 w-3.5" />
+                    Attendees
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={() => downloadEventCsv(event.id, event.title)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                      title="Export CSV"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      CSV
-                    </button>
+                  <button
+                    type="button"
+                    onClick={() => downloadEventCsv(event.id, event.title)}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
+                    title="Export CSV"
+                  >
+                    <Download className="h-3.5 w-3.5 text-[#52525B]" />
+                    CSV
+                  </button>
 
-                    <Link
-                      to={`/scanner?eventId=${event.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
-                    >
-                      <QrCode className="h-3.5 w-3.5" />
-                      Scan Gate
-                    </Link>
+                  <Link
+                    to={`/scanner?eventId=${event.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#2563EB] hover:bg-[#F4F4F5]"
+                  >
+                    <QrCode className="h-3.5 w-3.5" />
+                    Scan Gate
+                  </Link>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingEvent(event);
-                        setModalOpen(true);
-                      }}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                    >
-                      <Edit3 className="h-3.5 w-3.5" />
-                      Edit
-                    </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingEvent(event);
+                      setModalOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-md border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
+                  >
+                    <Edit3 className="h-3.5 w-3.5 text-[#52525B]" />
+                    Edit
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(event)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Delete
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(event)}
+                    className="inline-flex items-center gap-1 rounded-md border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-red-600 hover:border-red-200 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete
+                  </button>
                 </div>
               </div>
             );
@@ -582,30 +551,25 @@ export function OrganizerDashboard() {
         </div>
       )}
 
-      {/* HMAC-SHA256 Cryptographic Inspector Modal */}
+      {/* Pass Verification Checker Modal */}
       {inspectorOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl animate-popIn dark:border-slate-800 dark:bg-slate-900">
-            <div className="mb-4 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-                  <ShieldCheck className="h-5 w-5" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                    HMAC-SHA256 Token Inspector
-                  </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Read-only cryptographic check using crypto.timingSafeEqual (does not check in)
-                  </p>
-                </div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
+          <div className="w-full max-w-xl rounded-lg border border-[#E4E4E7] bg-white p-6 animate-fadeIn">
+            <div className="mb-4 flex items-start justify-between border-b border-[#E4E4E7] pb-4">
+              <div>
+                <h2 className="text-lg font-semibold tracking-tight text-[#18181B]">
+                  Pass Verification Check
+                </h2>
+                <p className="mt-0.5 text-xs text-[#52525B]">
+                  Check whether a pass code is genuine without marking the attendee as checked in.
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setInspectorOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="rounded-md p-1 text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
@@ -613,8 +577,8 @@ export function OrganizerDashboard() {
               rows={4}
               value={inspectorToken}
               onChange={(e) => setInspectorToken(e.target.value)}
-              placeholder='Paste a student QR token JSON here to inspect its HMAC-SHA256 signature...'
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              placeholder="Paste a student pass code here to verify its authenticity..."
+              className="w-full rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-3 font-mono text-xs text-[#18181B] focus:border-[#0F172A] focus:outline-none"
             />
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -622,9 +586,9 @@ export function OrganizerDashboard() {
                 type="button"
                 disabled={inspecting || !inspectorToken.trim()}
                 onClick={() => runInspector(inspectorToken)}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="rounded-md bg-[#0F172A] px-4 py-2 text-xs font-medium text-white hover:bg-[#1E293B] disabled:opacity-50"
               >
-                {inspecting ? 'Verifying...' : 'Verify Signature'}
+                {inspecting ? 'Checking...' : 'Verify Pass'}
               </button>
               <button
                 type="button"
@@ -632,39 +596,34 @@ export function OrganizerDashboard() {
                 onClick={() => {
                   try {
                     const parsed = JSON.parse(inspectorToken);
-                    parsed.userId = 'tampered-attacker-id';
+                    parsed.userId = 'tampered-user-id';
                     const tampered = JSON.stringify(parsed);
                     setInspectorToken(tampered);
                     void runInspector(tampered);
                   } catch {
                     toast({
                       type: 'warning',
-                      title: 'Paste valid JSON first',
-                      message: 'Load a valid token JSON, then click Tamper to test rejection.',
+                      title: 'Paste a valid pass code first',
+                      message: 'Load a student pass code, then click Test Altered Pass.',
                     });
                   }
                 }}
-                className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
+                className="rounded-md border border-[#E4E4E7] bg-white px-3.5 py-2 text-xs font-medium text-red-600 hover:border-red-200 hover:bg-red-50 disabled:opacity-50"
               >
-                Simulate Tamper Attack
+                Test Altered Pass
               </button>
             </div>
 
             {inspectorResult && (
               <div
-                className={`mt-4 rounded-xl border p-4 text-xs ${
+                className={`mt-4 rounded-md border p-4 text-xs ${
                   inspectorResult.valid
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200'
-                    : 'border-red-200 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/50 dark:text-red-200'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                    : 'border-red-200 bg-red-50 text-red-900'
                 }`}
               >
-                <div className="font-bold uppercase tracking-wider">{inspectorResult.reason}</div>
+                <div className="font-mono font-semibold uppercase">{inspectorResult.reason}</div>
                 <p className="mt-1">{inspectorResult.message}</p>
-                {inspectorResult.expectedSignaturePreview && (
-                  <div className="mt-2 break-all font-mono text-[11px] opacity-80">
-                    Expected HMAC: {inspectorResult.expectedSignaturePreview}
-                  </div>
-                )}
               </div>
             )}
           </div>
@@ -683,13 +642,13 @@ export function OrganizerDashboard() {
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         variant="danger"
-        title="Delete Event?"
+        title="Delete this event?"
         description={
           deleteTarget
-            ? `Delete "${deleteTarget.title}"? All registrations, QR passes, waitlist entries, and scan logs for this event will be permanently removed.`
+            ? `Delete "${deleteTarget.title}"? All registrations, passes, and waitlist entries for this event will be permanently removed.`
             : ''
         }
-        confirmLabel="Delete Event"
+        confirmLabel="Delete event"
         loading={deleting}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={confirmDeleteEvent}

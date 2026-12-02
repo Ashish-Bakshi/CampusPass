@@ -26,7 +26,7 @@ $COMPOSE_CMD up -d --build
 
 echo "[CampusPass] Waiting for API healthcheck..."
 for _ in $(seq 1 45); do
-  if curl -fsS http://localhost:5000/api/health >/dev/null 2>&1; then
+  if curl -fsS http://localhost:5173/api/health >/dev/null 2>&1; then
     echo "[CampusPass] Ready at http://localhost:5173"
     exit 0
   fi

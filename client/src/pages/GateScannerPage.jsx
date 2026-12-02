@@ -9,7 +9,6 @@ import {
   ClipboardPaste,
   Loader2,
   QrCode,
-  Radio,
   ShieldAlert,
   Volume2,
   VolumeX,
@@ -139,7 +138,7 @@ export function GateScannerPage() {
         setResult({
           status: 'INVALID',
           color: 'red',
-          message: 'Please select an event before verifying a ticket',
+          message: 'Please select an event before verifying a pass',
         });
         return;
       }
@@ -223,7 +222,7 @@ export function GateScannerPage() {
     } catch (err) {
       setCameraError(
         err?.message ||
-          'Camera unavailable or permission denied. You can still use the Manual Token Paste box below.'
+          'Camera unavailable or permission denied. You can paste a pass code on the right instead.'
       );
       await stopCamera();
     }
@@ -243,27 +242,24 @@ export function GateScannerPage() {
 
   const bannerStyles = {
     green: {
-      wrapper:
-        'border-emerald-400 bg-emerald-50 text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-100',
-      badge: 'bg-emerald-600 text-white',
+      wrapper: 'border-emerald-300 bg-emerald-50 text-emerald-950',
+      badge: 'bg-emerald-700 text-white',
       icon: CheckCircle2,
-      iconColor: 'text-emerald-600 dark:text-emerald-400',
+      iconColor: 'text-emerald-700',
       label: 'VALID ENTRY',
     },
     yellow: {
-      wrapper:
-        'border-amber-400 bg-amber-50 text-amber-950 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-100',
-      badge: 'bg-amber-500 text-white',
+      wrapper: 'border-amber-300 bg-amber-50 text-amber-950',
+      badge: 'bg-amber-600 text-white',
       icon: AlertTriangle,
-      iconColor: 'text-amber-600 dark:text-amber-400',
+      iconColor: 'text-amber-700',
       label: 'ALREADY CHECKED IN',
     },
     red: {
-      wrapper:
-        'border-red-400 bg-red-50 text-red-950 dark:border-red-700 dark:bg-red-950/60 dark:text-red-100',
+      wrapper: 'border-red-300 bg-red-50 text-red-950',
       badge: 'bg-red-600 text-white',
       icon: XCircle,
-      iconColor: 'text-red-600 dark:text-red-400',
+      iconColor: 'text-red-600',
       label: 'INVALID PASS',
     },
   };
@@ -272,47 +268,45 @@ export function GateScannerPage() {
   const ResultIcon = activeStyle?.icon;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <TopProgressBar active={loadingEvents || verifying} />
 
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-8 flex flex-col gap-4 border-b border-[#E4E4E7] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
-              Gate QR Scanner
-            </h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-              <Radio
-                className={`h-3 w-3 ${
-                  sseStatus === 'live' ? 'animate-pulse text-emerald-500' : 'text-amber-500'
-                }`}
-              />
-              {sseStatus === 'live' ? 'Live Sync' : 'Sync'}
-            </span>
+          <div className="flex items-center gap-2 text-xs font-medium text-[#52525B]">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                sseStatus === 'live' ? 'bg-[#2563EB]' : 'bg-amber-500'
+              }`}
+            />
+            <span>{sseStatus === 'live' ? 'Live check-in sync' : 'Syncing...'}</span>
           </div>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Atomic PostgreSQL check-in with HMAC-SHA256 verification and live gate audit logging.
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#18181B] sm:text-3xl">
+            Gate Scanner
+          </h1>
+          <p className="mt-1 text-sm text-[#52525B]">
+            Scan student QR passes with the camera or paste a pass code to verify entry.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setSoundEnabled((s) => !s)}
-          className={`inline-flex items-center gap-2 self-start rounded-xl border px-3.5 py-2 text-xs font-semibold shadow-sm transition ${
+          className={`inline-flex items-center gap-2 self-start rounded-md border px-3.5 py-2 text-xs font-medium transition-colors sm:self-auto ${
             soundEnabled
-              ? 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300'
-              : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400'
+              ? 'border-[#0F172A] bg-[#0F172A] text-white'
+              : 'border-[#E4E4E7] bg-white text-[#52525B] hover:bg-[#F4F4F5]'
           }`}
         >
-          {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-          Audio Chimes: {soundEnabled ? 'ON' : 'OFF'}
+          {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+          Sound: {soundEnabled ? 'On' : 'Off'}
         </button>
       </div>
 
-      {/* Event Selector + Live Throughput */}
-      <div className="mb-6 grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      {/* Event Selector & Progress */}
+      <div className="mb-6 grid grid-cols-1 divide-y divide-[#E4E4E7] rounded-lg border border-[#E4E4E7] bg-white lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+        <div className="p-5 lg:col-span-7">
+          <label className="mb-1.5 block text-xs font-medium text-[#52525B]">
             Active Gate Event
           </label>
           <select
@@ -321,30 +315,30 @@ export function GateScannerPage() {
               setSelectedEventId(e.target.value);
               setResult(null);
             }}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            className="w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-sm font-medium text-[#18181B] focus:border-[#0F172A] focus:outline-none"
           >
             {events.length === 0 ? (
               <option value="">No events found — create one in Organizer Console</option>
             ) : (
               events.map((evt) => (
                 <option key={evt.id} value={evt.id}>
-                  {evt.title} ({evt.venue} &bull; {evt.registeredCount}/{evt.capacity})
+                  {evt.title} ({evt.venue} · {evt.registeredCount}/{evt.capacity})
                 </option>
               ))
             )}
           </select>
         </div>
 
-        <div className="flex flex-col justify-center rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-800/60 lg:col-span-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <span>Live Gate Throughput</span>
-            <span className="font-mono text-indigo-600 dark:text-indigo-400">
+        <div className="flex flex-col justify-center bg-[#FAFAFA] p-5 lg:col-span-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#52525B]">
+            <span>Checked-In Progress</span>
+            <span className="font-mono font-semibold text-[#18181B]">
               <AnimatedNumber value={checkedInCount} /> / {registeredCount} ({throughputPct}%)
             </span>
           </div>
-          <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E4E4E7]">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500"
+              className="h-full rounded-full bg-emerald-600 transition-all duration-300"
               style={{ width: `${throughputPct}%` }}
             />
           </div>
@@ -355,36 +349,38 @@ export function GateScannerPage() {
       {result && activeStyle && (
         <div
           key={`${result.status}-${result.checkedInAt || result.message}`}
-          className={`mb-6 rounded-2xl border-2 p-6 shadow-lg animate-popIn ${activeStyle.wrapper}`}
+          className={`mb-6 rounded-lg border p-6 animate-fadeIn ${activeStyle.wrapper}`}
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-3.5">
-              <ResultIcon className={`mt-0.5 h-9 w-9 shrink-0 ${activeStyle.iconColor}`} />
+              <ResultIcon className={`mt-0.5 h-7 w-7 shrink-0 ${activeStyle.iconColor}`} />
               <div>
                 <span
-                  className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wide ${activeStyle.badge}`}
+                  className={`inline-block rounded px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wide ${activeStyle.badge}`}
                 >
                   {activeStyle.label}
                 </span>
-                <h2 className="mt-1.5 text-xl font-extrabold">{result.message}</h2>
+                <h2 className="mt-2 text-lg font-bold tracking-tight">{result.message}</h2>
 
                 {result.student && (
                   <div className="mt-2 space-y-0.5 text-sm">
                     <p>
-                      <span className="font-semibold">Student:</span> {result.student.name}
+                      <span className="font-medium">Student:</span> {result.student.name}
                     </p>
                     <p>
-                      <span className="font-semibold">Roll Number:</span>{' '}
-                      <span className="font-mono font-bold">
+                      <span className="font-medium">Roll Number:</span>{' '}
+                      <span className="font-mono font-semibold">
                         {result.student.rollNumber || 'N/A'}
                       </span>
                     </p>
                     {result.checkedInAt && (
                       <p>
-                        <span className="font-semibold">
-                          {result.color === 'yellow' ? 'Originally checked in at:' : 'Checked in at:'}
+                        <span className="font-medium">
+                          {result.color === 'yellow' ? 'Originally checked in:' : 'Checked in at:'}
                         </span>{' '}
-                        {new Date(result.checkedInAt).toLocaleString()}
+                        <span className="font-mono text-xs">
+                          {new Date(result.checkedInAt).toLocaleString()}
+                        </span>
                       </p>
                     )}
                   </div>
@@ -395,29 +391,30 @@ export function GateScannerPage() {
             <button
               type="button"
               onClick={() => setResult(null)}
-              className="self-start rounded-xl border border-black/10 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-white"
+              className="self-start rounded-md border border-black/10 bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#FAFAFA]"
             >
-              Clear
+              Dismiss
             </button>
           </div>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Camera Scanner */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      {/* Split Scanner Workspace */}
+      <div className="grid grid-cols-1 divide-y divide-[#E4E4E7] rounded-lg border border-[#E4E4E7] bg-white lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+        {/* Camera Pane */}
+        <div className="p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
-              <Camera className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-              Camera QR Scanner
+            <h2 className="flex items-center gap-2 text-base font-semibold text-[#18181B]">
+              <Camera className="h-4 w-4 text-[#52525B]" />
+              Camera Scanner
             </h2>
             {cameraActive ? (
               <button
                 type="button"
                 onClick={stopCamera}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/60 dark:text-red-300"
+                className="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100"
               >
-                <CameraOff className="h-4 w-4" />
+                <CameraOff className="h-3.5 w-3.5" />
                 Stop Camera
               </button>
             ) : (
@@ -425,29 +422,29 @@ export function GateScannerPage() {
                 type="button"
                 onClick={startCamera}
                 disabled={!selectedEventId}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#0F172A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E293B] disabled:opacity-50"
               >
-                <Camera className="h-4 w-4" />
+                <Camera className="h-3.5 w-3.5" />
                 Start Camera
               </button>
             )}
           </div>
 
           {cameraError && (
-            <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <div className="mb-4 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
               <span>{cameraError}</span>
             </div>
           )}
 
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 dark:border-slate-800">
+          <div className="relative overflow-hidden rounded-md border border-[#E4E4E7] bg-[#0F172A]">
             <div id={SCANNER_REGION_ID} className="min-h-[260px] w-full" />
             {cameraActive && (
-              <div className="pointer-events-none absolute inset-x-10 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#34d399] animate-scanBeam" />
+              <div className="pointer-events-none absolute inset-x-10 h-0.5 bg-emerald-400 animate-scanBeam" />
             )}
             {!cameraActive && (
-              <div className="flex flex-col items-center justify-center py-12 text-center text-slate-400">
-                <QrCode className="h-10 w-10 text-slate-500" />
+              <div className="flex flex-col items-center justify-center py-12 text-center text-[#94A3B8]">
+                <QrCode className="h-9 w-9" />
                 <p className="mt-2 text-xs">
                   Click &ldquo;Start Camera&rdquo; to scan a student QR pass
                 </p>
@@ -456,16 +453,15 @@ export function GateScannerPage() {
           </div>
         </div>
 
-        {/* Manual Token Paste + Audit Log */}
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        {/* Manual Paste + History Pane */}
+        <div className="flex flex-col justify-between p-6">
           <div>
-            <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
-              <ClipboardPaste className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-              Manual Token Verification
+            <h2 className="flex items-center gap-2 text-base font-semibold text-[#18181B]">
+              <ClipboardPaste className="h-4 w-4 text-[#52525B]" />
+              Manual Pass Verification
             </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Paste the JSON payload copied from a student&apos;s &ldquo;My Tickets&rdquo; pass for
-              instant verification.
+            <p className="mt-1 text-xs text-[#52525B]">
+              Paste a pass code copied from a student&apos;s &ldquo;My Passes&rdquo; page.
             </p>
 
             <form onSubmit={handleManualVerify} className="mt-4 space-y-3">
@@ -473,22 +469,22 @@ export function GateScannerPage() {
                 rows={4}
                 value={manualToken}
                 onChange={(e) => setManualToken(e.target.value)}
-                placeholder='{"registrationId":"...","eventId":"...","userId":"...","signature":"..."}'
-                className="w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                placeholder="Paste student pass code here..."
+                className="w-full rounded-md border border-[#E4E4E7] bg-white p-3 font-mono text-xs text-[#18181B] placeholder:text-[#A1A1AA] focus:border-[#0F172A] focus:outline-none"
               />
               <div className="flex items-center gap-2">
                 <button
                   type="submit"
                   disabled={verifying || !manualToken.trim() || !selectedEventId}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-indigo-600 dark:hover:bg-indigo-700"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-[#0F172A] px-4 py-2 text-sm font-medium text-white hover:bg-[#1E293B] disabled:opacity-50"
                 >
                   {verifying && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {verifying ? 'Verifying...' : 'Verify QR Token'}
+                  {verifying ? 'Verifying...' : 'Verify Pass'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setManualToken('')}
-                  className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="rounded-md border border-[#E4E4E7] bg-white px-3.5 py-2 text-sm font-medium text-[#52525B] hover:bg-[#F4F4F5]"
                 >
                   Clear
                 </button>
@@ -497,31 +493,31 @@ export function GateScannerPage() {
           </div>
 
           {history.length > 0 && (
-            <div className="mt-6 border-t border-slate-100 pt-4 dark:border-slate-800">
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Recent Gate Audit Log
+            <div className="mt-6 border-t border-[#E4E4E7] pt-4">
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#52525B]">
+                Recent Gate Scans
               </h3>
-              <ul className="max-h-44 space-y-1.5 overflow-y-auto text-xs">
+              <ul className="max-h-44 divide-y divide-[#E4E4E7] overflow-y-auto rounded-md border border-[#E4E4E7] text-xs">
                 {history.map((item) => (
                   <li
                     key={item.id}
-                    className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/60"
+                    className="flex items-center justify-between gap-2 bg-white px-3 py-2"
                   >
-                    <span className="truncate font-medium text-slate-700 dark:text-slate-200">
+                    <span className="truncate font-medium text-[#18181B]">
                       {item.student
                         ? `${item.student.name} (${item.student.rollNumber || '—'})`
                         : item.message}
                     </span>
                     <span
-                      className={`ml-2 shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                      className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase ${
                         item.color === 'green'
-                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                           : item.color === 'yellow'
-                            ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'
-                            : 'bg-red-100 text-red-700 dark:bg-red-950/70 dark:text-red-300'
+                            ? 'border-amber-200 bg-amber-50 text-amber-800'
+                            : 'border-red-200 bg-red-50 text-red-700'
                       }`}
                     >
-                      {item.status} &bull; {item.scannedAt}
+                      {item.status} · {item.scannedAt}
                     </span>
                   </li>
                 ))}

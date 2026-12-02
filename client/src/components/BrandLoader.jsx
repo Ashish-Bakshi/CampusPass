@@ -3,23 +3,17 @@ import { Ticket } from 'lucide-react';
 export function PageSplashLoader({ label = 'Loading CampusPass...' }) {
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center px-4">
-      <div className="relative flex h-20 w-20 items-center justify-center">
-        <div className="absolute inset-0 animate-ping rounded-3xl bg-indigo-500/20" />
-        <div className="absolute inset-0 animate-spin rounded-3xl border-2 border-indigo-500/25 border-t-indigo-600 dark:border-t-indigo-400" />
-        <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/30">
-          <Ticket className="h-7 w-7" />
-        </div>
+      <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-[#0F172A]">
+        <Ticket className="h-5 w-5" />
       </div>
 
-      <div className="mt-6 text-center">
-        <div className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-          Campus<span className="text-indigo-600 dark:text-indigo-400">Pass</span>
-        </div>
-        <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <div className="mt-4 text-center">
+        <div className="text-sm font-semibold tracking-tight text-[#18181B]">CampusPass</div>
+        <p className="mt-1 text-xs text-[#52525B]">{label}</p>
       </div>
 
-      <div className="mt-4 h-1.5 w-48 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-        <div className="h-full rounded-full bg-gradient-to-r from-indigo-600 via-violet-500 to-indigo-600 animate-loadingSweep" />
+      <div className="mt-4 h-1 w-40 overflow-hidden rounded-full bg-[#E4E4E7]">
+        <div className="h-full rounded-full bg-[#0F172A] animate-loadingSweep" />
       </div>
     </div>
   );
@@ -28,33 +22,29 @@ export function PageSplashLoader({ label = 'Loading CampusPass...' }) {
 export function TopProgressBar({ active }) {
   if (!active) return null;
   return (
-    <div className="fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden bg-indigo-100 dark:bg-slate-800">
-      <div className="h-full bg-gradient-to-r from-indigo-600 via-violet-500 to-cyan-500 animate-loadingSweep" />
+    <div className="fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden bg-[#E4E4E7]">
+      <div className="h-full bg-[#0F172A] animate-loadingSweep" />
     </div>
   );
 }
 
-export function EventCardSkeleton({ count = 3 }) {
+export function EventCardSkeleton({ count = 4 }) {
   return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div className="divide-y divide-[#E4E4E7] rounded-lg border border-[#E4E4E7] bg-white">
       {Array.from({ length: count }).map((_, idx) => (
-        <div
-          key={idx}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-        >
-          <div className="flex items-center justify-between">
-            <div className="skeleton-shimmer h-6 w-28 rounded-full bg-slate-200 dark:bg-slate-800" />
-            <div className="skeleton-shimmer h-6 w-20 rounded-full bg-slate-200 dark:bg-slate-800" />
+        <div key={idx} className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex-1 space-y-2.5">
+            <div className="flex items-center gap-2">
+              <div className="skeleton-shimmer h-4 w-24 rounded" />
+              <div className="skeleton-shimmer h-4 w-20 rounded" />
+            </div>
+            <div className="skeleton-shimmer h-5 w-2/3 rounded" />
+            <div className="skeleton-shimmer h-4 w-1/2 rounded" />
           </div>
-          <div className="skeleton-shimmer mt-4 h-6 w-4/5 rounded-lg bg-slate-200 dark:bg-slate-800" />
-          <div className="skeleton-shimmer mt-3 h-4 w-full rounded bg-slate-100 dark:bg-slate-800/80" />
-          <div className="skeleton-shimmer mt-2 h-4 w-2/3 rounded bg-slate-100 dark:bg-slate-800/80" />
-          <div className="mt-5 space-y-2.5">
-            <div className="skeleton-shimmer h-4 w-3/5 rounded bg-slate-100 dark:bg-slate-800/80" />
-            <div className="skeleton-shimmer h-4 w-1/2 rounded bg-slate-100 dark:bg-slate-800/80" />
+          <div className="flex items-center gap-3">
+            <div className="skeleton-shimmer h-8 w-24 rounded-md" />
+            <div className="skeleton-shimmer h-8 w-28 rounded-md" />
           </div>
-          <div className="skeleton-shimmer mt-5 h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800" />
-          <div className="skeleton-shimmer mt-6 h-10 w-full rounded-xl bg-slate-200 dark:bg-slate-800" />
         </div>
       ))}
     </div>
@@ -63,26 +53,25 @@ export function EventCardSkeleton({ count = 3 }) {
 
 export function TicketSkeleton({ count = 2 }) {
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div className="space-y-4">
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row"
+          className="flex flex-col overflow-hidden rounded-lg border border-[#E4E4E7] bg-white sm:flex-row"
         >
-          <div className="flex items-center justify-center border-b border-dashed border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900/60 sm:w-56 sm:border-b-0 sm:border-r">
-            <div className="skeleton-shimmer h-40 w-40 rounded-xl bg-slate-200 dark:bg-slate-800" />
+          <div className="flex items-center justify-center border-b border-[#E4E4E7] bg-[#FAFAFA] p-6 sm:w-52 sm:border-b-0 sm:border-r">
+            <div className="skeleton-shimmer h-36 w-36 rounded-md" />
           </div>
           <div className="flex-1 space-y-3 p-6">
             <div className="flex justify-between">
-              <div className="skeleton-shimmer h-5 w-28 rounded-full bg-slate-200 dark:bg-slate-800" />
-              <div className="skeleton-shimmer h-5 w-24 rounded-full bg-slate-200 dark:bg-slate-800" />
+              <div className="skeleton-shimmer h-4 w-28 rounded" />
+              <div className="skeleton-shimmer h-4 w-24 rounded" />
             </div>
-            <div className="skeleton-shimmer h-6 w-3/4 rounded-lg bg-slate-200 dark:bg-slate-800" />
-            <div className="skeleton-shimmer h-4 w-1/2 rounded bg-slate-100 dark:bg-slate-800/80" />
-            <div className="skeleton-shimmer h-14 w-full rounded-xl bg-slate-100 dark:bg-slate-800/80" />
-            <div className="flex gap-2 pt-2">
-              <div className="skeleton-shimmer h-8 w-28 rounded-lg bg-slate-200 dark:bg-slate-800" />
-              <div className="skeleton-shimmer h-8 w-28 rounded-lg bg-slate-200 dark:bg-slate-800" />
+            <div className="skeleton-shimmer h-6 w-2/3 rounded" />
+            <div className="skeleton-shimmer h-4 w-1/2 rounded" />
+            <div className="flex gap-2 pt-3">
+              <div className="skeleton-shimmer h-8 w-24 rounded-md" />
+              <div className="skeleton-shimmer h-8 w-24 rounded-md" />
             </div>
           </div>
         </div>
@@ -93,15 +82,12 @@ export function TicketSkeleton({ count = 2 }) {
 
 export function StatsSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div className="grid grid-cols-2 divide-y divide-[#E4E4E7] rounded-lg border border-[#E4E4E7] bg-white lg:grid-cols-4 lg:divide-x lg:divide-y-0">
       {Array.from({ length: 4 }).map((_, idx) => (
-        <div
-          key={idx}
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-        >
-          <div className="skeleton-shimmer h-3.5 w-24 rounded bg-slate-200 dark:bg-slate-800" />
-          <div className="skeleton-shimmer mt-3 h-8 w-20 rounded-lg bg-slate-200 dark:bg-slate-800" />
-          <div className="skeleton-shimmer mt-2 h-3 w-32 rounded bg-slate-100 dark:bg-slate-800/70" />
+        <div key={idx} className="p-6">
+          <div className="skeleton-shimmer h-3.5 w-24 rounded" />
+          <div className="skeleton-shimmer mt-3 h-7 w-16 rounded" />
+          <div className="skeleton-shimmer mt-2 h-3 w-28 rounded" />
         </div>
       ))}
     </div>

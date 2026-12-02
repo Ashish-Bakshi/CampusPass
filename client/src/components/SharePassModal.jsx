@@ -38,7 +38,7 @@ export function SharePassModal({ ticket, holder, svgElementId, onClose }) {
       toast({
         type: 'info',
         title: 'Use quick options below',
-        message: 'Your desktop browser does not expose native share — use Copy Image or WhatsApp/Link below.',
+        message: 'Your browser does not expose native share — use Copy Image or WhatsApp/Link below.',
       });
       return;
     }
@@ -59,7 +59,7 @@ export function SharePassModal({ ticket, holder, svgElementId, onClose }) {
       } else {
         await navigator.share({
           title: `CampusPass: ${ticket.event.title}`,
-          text: `Open my digital QR pass for ${ticket.event.title} (${ticket.event.venue})`,
+          text: `Open my digital pass for ${ticket.event.title} (${ticket.event.venue})`,
           url: shareUrl,
         });
       }
@@ -85,7 +85,7 @@ export function SharePassModal({ ticket, holder, svgElementId, onClose }) {
         setCopiedImage(true);
         toast({
           type: 'success',
-          title: 'Pass Image Copied!',
+          title: 'Pass Image Copied',
           message: 'Paste directly (Ctrl+V / Cmd+V) into WhatsApp Web, Telegram, or Slack.',
         });
         setTimeout(() => setCopiedImage(false), 2500);
@@ -93,8 +93,8 @@ export function SharePassModal({ ticket, holder, svgElementId, onClose }) {
         await downloadTicketPng({ ticket, holder, svgElementId });
         toast({
           type: 'info',
-          title: 'Downloaded PNG instead',
-          message: 'Image clipboard is unsupported in this browser, so the PNG was saved.',
+          title: 'Saved PNG instead',
+          message: 'Image clipboard is unsupported in this browser, so the PNG was downloaded.',
         });
       }
     } catch {
@@ -124,32 +124,30 @@ export function SharePassModal({ ticket, holder, svgElementId, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl animate-popIn dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-4 flex items-start justify-between gap-3">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/35 p-4">
+      <div className="w-full max-w-md rounded-lg border border-[#E4E4E7] bg-white p-6 animate-fadeIn">
+        <div className="mb-4 flex items-start justify-between gap-3 border-b border-[#E4E4E7] pb-4">
           <div>
-            <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
-              Share Digital Pass
+            <h3 className="text-base font-semibold tracking-tight text-[#18181B]">
+              Share Event Pass
             </h3>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              Send directly to WhatsApp, Telegram, Email, or open on a phone without logging in.
+            <p className="mt-0.5 text-xs text-[#52525B]">
+              Send directly to your phone or friends—no login required to open the pass.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+            className="rounded-md p-1 text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/60">
-          <div className="text-sm font-bold text-slate-900 dark:text-white">
-            {ticket.event.title}
-          </div>
-          <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            {formattedDate} &bull; {ticket.event.venue}
+        <div className="mb-4 rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-3.5">
+          <div className="text-sm font-semibold text-[#18181B]">{ticket.event.title}</div>
+          <div className="mt-0.5 text-xs text-[#52525B]">
+            {formattedDate} · {ticket.event.venue}
           </div>
         </div>
 
@@ -159,29 +157,29 @@ export function SharePassModal({ ticket, holder, svgElementId, onClose }) {
               type="button"
               disabled={busy}
               onClick={handleSystemShare}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 hover:brightness-110 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-md bg-[#0F172A] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1E293B] disabled:opacity-60"
             >
               <Share2 className="h-4 w-4" />
-              Share via System Sheet (Phone / Apps)
+              Share via System Sheet
             </button>
           )}
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               disabled={busy}
               onClick={handleCopyImage}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex items-center justify-center gap-2 rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
             >
               {copiedImage ? (
                 <>
-                  <Check className="h-4 w-4 text-emerald-600" />
-                  Image Copied!
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  Image Copied
                 </>
               ) : (
                 <>
-                  <ImageIcon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                  Copy QR Image
+                  <ImageIcon className="h-3.5 w-3.5 text-[#52525B]" />
+                  Copy Pass Image
                 </>
               )}
             </button>
@@ -189,9 +187,9 @@ export function SharePassModal({ ticket, holder, svgElementId, onClose }) {
             <button
               type="button"
               onClick={() => downloadTicketPng({ ticket, holder, svgElementId })}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex items-center justify-center gap-2 rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
             >
-              <Download className="h-4 w-4 text-slate-600 dark:text-slate-300" />
+              <Download className="h-3.5 w-3.5 text-[#52525B]" />
               Save PNG
             </button>
           </div>
@@ -201,9 +199,9 @@ export function SharePassModal({ ticket, holder, svgElementId, onClose }) {
               href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
             >
-              <MessageCircle className="h-4 w-4" />
+              <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
               WhatsApp
             </a>
 
@@ -211,38 +209,38 @@ export function SharePassModal({ ticket, holder, svgElementId, onClose }) {
               href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(`CampusPass: ${ticket.event.title} (${ticket.event.venue})`)}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs font-semibold text-sky-700 hover:bg-sky-100 dark:border-sky-900/60 dark:bg-sky-950/50 dark:text-sky-300"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
             >
-              <Send className="h-4 w-4" />
+              <Send className="h-3.5 w-3.5 text-[#2563EB]" />
               Telegram
             </a>
 
             <a
               href={`mailto:?subject=${encodeURIComponent(`CampusPass Ticket: ${ticket.event.title}`)}&body=${encodeURIComponent(shareText)}`}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
             >
-              <Mail className="h-4 w-4" />
+              <Mail className="h-3.5 w-3.5 text-[#52525B]" />
               Email
             </a>
           </div>
 
           <div className="pt-1">
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-800">
-              <Link2 className="ml-1 h-4 w-4 shrink-0 text-slate-400" />
+            <div className="flex items-center gap-2 rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-1.5">
+              <Link2 className="ml-1.5 h-3.5 w-3.5 shrink-0 text-[#52525B]" />
               <input
                 type="text"
                 readOnly
                 value={shareUrl}
                 onFocus={(e) => e.target.select()}
-                className="min-w-0 flex-1 bg-transparent font-mono text-[11px] text-slate-600 focus:outline-none dark:text-slate-300"
+                className="min-w-0 flex-1 bg-transparent font-mono text-[11px] text-[#52525B] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700"
+                className="inline-flex shrink-0 items-center gap-1 rounded bg-[#0F172A] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-[#1E293B]"
               >
-                {copiedLink ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copiedLink ? 'Copied' : 'Copy Link'}
+                {copiedLink ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                {copiedLink ? 'Copied' : 'Copy link'}
               </button>
             </div>
           </div>

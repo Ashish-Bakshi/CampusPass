@@ -1,39 +1,27 @@
 export const CATEGORY_STYLES = {
   Hackathon: {
-    badge:
-      'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800/60',
-    accent: 'from-violet-600 to-indigo-600',
-    dot: 'bg-violet-500',
+    badge: 'border-[#E4E4E7] bg-[#F4F4F5] text-[#18181B]',
+    dot: 'bg-[#0F172A]',
   },
   Cultural: {
-    badge:
-      'bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-950/60 dark:text-pink-300 dark:border-pink-800/60',
-    accent: 'from-pink-600 to-rose-500',
-    dot: 'bg-pink-500',
+    badge: 'border-amber-200 bg-amber-50 text-amber-800',
+    dot: 'bg-amber-600',
   },
   Workshop: {
-    badge:
-      'bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-800/60',
-    accent: 'from-cyan-600 to-blue-600',
-    dot: 'bg-cyan-500',
+    badge: 'border-blue-200 bg-blue-50 text-[#2563EB]',
+    dot: 'bg-[#2563EB]',
   },
   Talk: {
-    badge:
-      'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60',
-    accent: 'from-amber-500 to-orange-600',
-    dot: 'bg-amber-500',
+    badge: 'border-[#E4E4E7] bg-white text-[#52525B]',
+    dot: 'bg-[#52525B]',
   },
   Sports: {
-    badge:
-      'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60',
-    accent: 'from-emerald-600 to-teal-600',
-    dot: 'bg-emerald-500',
+    badge: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+    dot: 'bg-emerald-600',
   },
   General: {
-    badge:
-      'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60',
-    accent: 'from-indigo-600 to-violet-600',
-    dot: 'bg-indigo-500',
+    badge: 'border-[#E4E4E7] bg-white text-[#52525B]',
+    dot: 'bg-[#0F172A]',
   },
 };
 
@@ -48,10 +36,10 @@ export function formatCountdown(dateStr, durationMinutes = 120) {
   const end = start + durationMinutes * 60 * 1000;
 
   if (now >= start && now <= end) {
-    return { label: 'Live Now', state: 'live' };
+    return { label: 'Happening now', state: 'live' };
   }
   if (now > end) {
-    return { label: 'Completed', state: 'past' };
+    return { label: 'Ended', state: 'past' };
   }
 
   const diffMs = start - now;
@@ -111,7 +99,7 @@ export function downloadEventIcs(event) {
 }
 
 /**
- * Plays synthesized Web Audio API chimes for Gate Scanner outcomes without external audio files.
+ * Plays synthesized Web Audio API chimes for Gate Scanner outcomes.
  */
 export function playScanFeedbackTone(color) {
   try {

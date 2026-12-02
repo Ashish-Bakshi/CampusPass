@@ -4,18 +4,15 @@ import {
   AlertTriangle,
   ArrowUpRight,
   Calendar,
-  CalendarClock,
   CheckCircle2,
   Clock,
   Hourglass,
-  LayoutGrid,
   List,
   Loader2,
   MapPin,
   QrCode,
-  Radio,
+  Rows3,
   Search,
-  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -36,32 +33,35 @@ export function StudentDashboard() {
   const [search, setSearch] = useState('');
   const [clubFilter, setClubFilter] = useState('ALL');
   const [sortBy, setSortBy] = useState('date');
-  const [viewMode, setViewMode] = useState('grid');
+  const [viewMode, setViewMode] = useState('list');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [busyEventId, setBusyEventId] = useState(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [conflictPrompt, setConflictPrompt] = useState(null);
 
-  const loadEvents = useCallback(async ({ silent = false } = {}) => {
-    if (!silent) setLoading(true);
-    else setRefreshing(true);
-    try {
-      const data = await apiRequest('/events');
-      const list = data.events || [];
-      setEvents(list);
-      setSelectedEvent((prev) => (prev ? list.find((e) => e.id === prev.id) || null : null));
-    } catch (err) {
-      toast({
-        type: 'error',
-        title: 'Unable to load events',
-        message: err.message || 'Please check your connection and try again.',
-      });
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [toast]);
+  const loadEvents = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!silent) setLoading(true);
+      else setRefreshing(true);
+      try {
+        const data = await apiRequest('/events');
+        const list = data.events || [];
+        setEvents(list);
+        setSelectedEvent((prev) => (prev ? list.find((e) => e.id === prev.id) || null : null));
+      } catch (err) {
+        toast({
+          type: 'error',
+          title: 'Unable to load events',
+          message: err.message || 'Please check your connection and try again.',
+        });
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [toast]
+  );
 
   useEffect(() => {
     loadEvents();
@@ -75,8 +75,8 @@ export function StudentDashboard() {
       if (data.promotedUserId === user?.id) {
         toast({
           type: 'success',
-          title: 'Waitlist Promoted!',
-          message: `A seat opened up for "${data.eventTitle}". Your digital QR pass is ready!`,
+          title: 'Seat confirmed from waitlist',
+          message: `A spot opened up for "${data.eventTitle}". Your digital pass is ready.`,
           duration: 6000,
         });
       }
@@ -136,8 +136,8 @@ export function StudentDashboard() {
       });
       toast({
         type: 'success',
-        title: 'Seat Reserved!',
-        message: data.message || 'Your HMAC-signed QR pass is ready under My Tickets.',
+        title: 'Seat reserved',
+        message: data.message || 'Your pass is ready under My Passes.',
       });
       await loadEvents({ silent: true });
     } catch (err) {
@@ -174,7 +174,7 @@ export function StudentDashboard() {
       const data = await apiRequest(`/events/${eventId}/waitlist`, { method: 'POST' });
       toast({
         type: 'info',
-        title: `Waitlist Position #${data.position}`,
+        title: `Waitlist position #${data.position}`,
         message: data.message,
       });
       await loadEvents({ silent: true });
@@ -196,8 +196,8 @@ export function StudentDashboard() {
       await apiRequest(`/events/${eventId}/waitlist`, { method: 'DELETE' });
       toast({
         type: 'info',
-        title: 'Waitlist Updated',
-        message: 'Removed from the waitlist queue.',
+        title: 'Waitlist updated',
+        message: 'Removed from the waitlist.',
       });
       await loadEvents({ silent: true });
     } catch (err) {
@@ -211,96 +211,84 @@ export function StudentDashboard() {
     }
   }
 
+  const firstName = user?.name?.split(' ')[0] || 'Student';
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <TopProgressBar active={refreshing || Boolean(busyEventId)} />
 
-      {/* Hero Banner */}
-      <div className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-6 text-white shadow-xl shadow-indigo-500/20 sm:p-8">
-        <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-white/10 blur-2xl animate-floatSlow" />
-        <div className="pointer-events-none absolute -bottom-14 left-1/3 h-48 w-48 rounded-full bg-cyan-300/15 blur-2xl" />
-
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
-                <Sparkles className="h-3.5 w-3.5" />
-                Campus Fest Season
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1 text-xs font-medium backdrop-blur">
-                <Radio
-                  className={`h-3 w-3 ${
-                    sseStatus === 'live' ? 'animate-pulse text-emerald-300' : 'text-amber-300'
-                  }`}
-                />
-                {sseStatus === 'live' ? 'Live Seat Sync' : 'Syncing...'}
-              </span>
-            </div>
-
-            <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl">
-              Explore Upcoming Campus Events
-            </h1>
-            <p className="mt-2 text-sm text-indigo-100 sm:text-base">
-              Concurrency-safe seat reservations, automatic FIFO waitlists, and instant HMAC-signed
-              QR passes.
-            </p>
+      {/* Editorial Header */}
+      <div className="mb-8 flex flex-col gap-4 border-b border-[#E4E4E7] pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2 text-xs font-medium text-[#52525B]">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                sseStatus === 'live' ? 'bg-[#2563EB]' : 'bg-amber-500'
+              }`}
+            />
+            <span>{sseStatus === 'live' ? 'Live seat availability' : 'Updating...'}</span>
+            {user?.rollNumber && (
+              <>
+                <span>·</span>
+                <span className="font-mono">{user.rollNumber}</span>
+              </>
+            )}
           </div>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#18181B] sm:text-3xl">
+            Welcome back, {firstName}
+          </h1>
+          <p className="mt-1 text-sm text-[#52525B]">
+            Browse upcoming campus events, reserve seats, and manage your digital passes.
+          </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="grid grid-cols-3 gap-2.5 rounded-2xl bg-white/10 p-3 backdrop-blur-md">
-              <div className="px-2 text-center">
-                <div className="text-xl font-extrabold">
-                  <AnimatedNumber value={stats.totalEvents} />
-                </div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-indigo-100">
-                  Events
-                </div>
-              </div>
-              <div className="border-x border-white/15 px-3 text-center">
-                <div className="text-xl font-extrabold">
-                  <AnimatedNumber value={stats.openSeats} />
-                </div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-indigo-100">
-                  Open Seats
-                </div>
-              </div>
-              <div className="px-2 text-center">
-                <div className="text-xl font-extrabold">
-                  <AnimatedNumber value={stats.myPasses} />
-                </div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-indigo-100">
-                  My Passes
-                </div>
-              </div>
-            </div>
+        <Link
+          to="/tickets"
+          className="inline-flex items-center justify-center gap-2 self-start rounded-md bg-[#0F172A] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1E293B] sm:self-auto"
+        >
+          <QrCode className="h-4 w-4" />
+          My Passes ({stats.myPasses})
+        </Link>
+      </div>
 
-            <Link
-              to="/tickets"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-bold text-indigo-700 shadow-lg transition hover:-translate-y-0.5 hover:bg-indigo-50"
-            >
-              <QrCode className="h-4 w-4" />
-              My Passes
-            </Link>
+      {/* Hairline Summary Strip */}
+      <div className="mb-8 grid grid-cols-3 divide-x divide-[#E4E4E7] rounded-lg border border-[#E4E4E7] bg-white">
+        <div className="p-5 sm:p-6">
+          <div className="text-xs font-medium text-[#52525B]">Upcoming Events</div>
+          <div className="mt-1.5 font-mono text-2xl font-semibold text-[#18181B]">
+            <AnimatedNumber value={stats.totalEvents} />
+          </div>
+        </div>
+        <div className="p-5 sm:p-6">
+          <div className="text-xs font-medium text-[#52525B]">Available Seats</div>
+          <div className="mt-1.5 font-mono text-2xl font-semibold text-[#2563EB]">
+            <AnimatedNumber value={stats.openSeats} />
+          </div>
+        </div>
+        <div className="p-5 sm:p-6">
+          <div className="text-xs font-medium text-[#52525B]">Your Passes</div>
+          <div className="mt-1.5 font-mono text-2xl font-semibold text-[#18181B]">
+            <AnimatedNumber value={stats.myPasses} />
           </div>
         </div>
       </div>
 
-      {/* Controls Bar */}
-      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      {/* Filters & Controls */}
+      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#A1A1AA]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by title, club, category, or venue..."
-            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+            placeholder="Search events by title, club, category, or venue..."
+            className="w-full rounded-md border border-[#E4E4E7] bg-white py-2 pl-9 pr-9 text-sm text-[#18181B] placeholder:text-[#A1A1AA] focus:border-[#0F172A] focus:outline-none"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
-              className="absolute right-3 top-2.5 rounded-lg p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+              className="absolute right-2.5 top-2 rounded p-0.5 text-[#52525B] hover:bg-[#F4F4F5]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -311,34 +299,34 @@ export function StudentDashboard() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-sm focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+            className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-sm font-medium text-[#18181B] focus:border-[#0F172A] focus:outline-none"
           >
-            <option value="date">Sort: Soonest First</option>
-            <option value="filling">Sort: Filling Fast</option>
-            <option value="seats">Sort: Most Open Seats</option>
-            <option value="popular">Sort: Most Popular</option>
+            <option value="date">Soonest first</option>
+            <option value="filling">Filling fast</option>
+            <option value="seats">Most open seats</option>
+            <option value="popular">Most popular</option>
           </select>
 
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="inline-flex rounded-md border border-[#E4E4E7] bg-white p-0.5">
             <button
               type="button"
-              onClick={() => setViewMode('grid')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                viewMode === 'grid'
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+              onClick={() => setViewMode('list')}
+              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-[#0F172A] text-white'
+                  : 'text-[#52525B] hover:text-[#18181B]'
               }`}
             >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              Grid
+              <Rows3 className="h-3.5 w-3.5" />
+              Directory
             </button>
             <button
               type="button"
               onClick={() => setViewMode('timeline')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === 'timeline'
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-[#0F172A] text-white'
+                  : 'text-[#52525B] hover:text-[#18181B]'
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -348,18 +336,18 @@ export function StudentDashboard() {
         </div>
       </div>
 
-      {/* Club Filter Pills */}
+      {/* Club Filter Tabs */}
       {clubs.length > 1 && (
-        <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="mb-6 flex items-center gap-1.5 overflow-x-auto pb-1">
           {clubs.map((club) => (
             <button
               key={club}
               type="button"
               onClick={() => setClubFilter(club)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                 clubFilter === club
-                  ? 'bg-slate-900 text-white shadow-sm dark:bg-indigo-600'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-[#0F172A] text-white'
+                  : 'border border-[#E4E4E7] bg-white text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]'
               }`}
             >
               {club === 'ALL' ? 'All Clubs' : club}
@@ -368,22 +356,20 @@ export function StudentDashboard() {
         </div>
       )}
 
-      {/* Event List */}
+      {/* Event Content */}
       {loading ? (
-        <EventCardSkeleton count={3} />
+        <EventCardSkeleton count={4} />
       ) : filteredEvents.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-slate-800 dark:bg-slate-900">
-          <Calendar className="mx-auto h-10 w-10 text-slate-400" />
-          <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-white">
-            No matching events found
-          </h3>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Try clearing your search filter or switching club tags.
+        <div className="rounded-lg border border-dashed border-[#E4E4E7] bg-white py-16 text-center">
+          <Calendar className="mx-auto h-8 w-8 text-[#A1A1AA]" />
+          <h3 className="mt-3 text-sm font-semibold text-[#18181B]">No matching events found</h3>
+          <p className="mt-1 text-xs text-[#52525B]">
+            Try clearing your search or switching to All Clubs.
           </p>
         </div>
       ) : viewMode === 'timeline' ? (
-        <div className="relative space-y-4 pl-6 before:absolute before:bottom-3 before:left-2.5 before:top-3 before:w-0.5 before:bg-indigo-200 dark:before:bg-indigo-900/60">
-          {filteredEvents.map((event, idx) => {
+        <div className="relative space-y-4 pl-6 before:absolute before:bottom-3 before:left-2 before:top-3 before:w-px before:bg-[#E4E4E7]">
+          {filteredEvents.map((event) => {
             const cat = getCategoryStyle(event.category);
             const countdown = formatCountdown(event.eventDate, event.durationMinutes);
             const isFull = event.remainingSeats <= 0;
@@ -392,34 +378,31 @@ export function StudentDashboard() {
             return (
               <div
                 key={event.id}
-                style={{ animationDelay: `${idx * 45}ms` }}
-                className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md animate-fadeSlideUp dark:border-slate-800 dark:bg-slate-900"
+                className="relative rounded-lg border border-[#E4E4E7] bg-white p-6 transition-colors hover:border-[#D4D4D8]"
               >
                 <span
-                  className={`absolute -left-[22px] top-6 h-3.5 w-3.5 rounded-full ring-4 ring-slate-50 dark:ring-slate-950 ${cat.dot}`}
+                  className={`absolute -left-[21px] top-7 h-2.5 w-2.5 rounded-full ring-4 ring-[#FAFAFA] ${cat.dot}`}
                 />
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                      <span className="font-mono font-medium text-[#18181B]">
                         {new Date(event.eventDate).toLocaleString(undefined, {
                           dateStyle: 'medium',
                           timeStyle: 'short',
                         })}
                       </span>
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                        {event.durationMinutes || 120}m
+                      <span className="font-mono text-[#52525B]">
+                        ({event.durationMinutes || 120}m)
                       </span>
-                      <span className={`rounded-full border px-2 py-0.5 font-semibold ${cat.badge}`}>
+                      <span className={`rounded border px-2 py-0.5 font-medium ${cat.badge}`}>
                         {event.category || 'General'}
                       </span>
-                      <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                        {countdown.label}
-                      </span>
+                      <span className="font-mono text-[#2563EB]">{countdown.label}</span>
                       {event.conflicts?.length > 0 && !event.isRegistered && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
+                        <span className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-medium text-amber-800">
                           <AlertTriangle className="h-3 w-3" />
-                          Clash with {event.conflicts[0].title}
+                          Overlaps with {event.conflicts[0].title}
                         </span>
                       )}
                     </div>
@@ -427,23 +410,21 @@ export function StudentDashboard() {
                     <button
                       type="button"
                       onClick={() => setSelectedEvent(event)}
-                      className="group inline-flex items-center gap-1.5 text-left text-lg font-bold text-slate-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400"
+                      className="group inline-flex items-center gap-1.5 text-left text-base font-semibold tracking-tight text-[#18181B] hover:text-[#2563EB]"
                     >
                       {event.title}
-                      <ArrowUpRight className="h-4 w-4 opacity-0 transition group-hover:opacity-100" />
+                      <ArrowUpRight className="h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100" />
                     </button>
 
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
-                      <span className="font-medium text-slate-700 dark:text-slate-300">
-                        {event.clubName}
-                      </span>
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-[#52525B]">
+                      <span className="font-medium text-[#18181B]">{event.clubName}</span>
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="h-3.5 w-3.5" />
                         {event.venue}
                       </span>
-                      <span className="inline-flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1 font-mono">
                         <Users className="h-3.5 w-3.5" />
-                        {event.registeredCount}/{event.capacity} seats
+                        {event.registeredCount}/{event.capacity}
                       </span>
                     </div>
                   </div>
@@ -452,50 +433,19 @@ export function StudentDashboard() {
                     <button
                       type="button"
                       onClick={() => setSelectedEvent(event)}
-                      className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                      className="rounded-md border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
                     >
                       Details
                     </button>
 
-                    {event.isRegistered ? (
-                      <Link
-                        to="/tickets"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        View Pass
-                      </Link>
-                    ) : event.isWaitlisted ? (
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleLeaveWaitlist(event.id)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800"
-                      >
-                        {isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-                        Waitlist #{event.waitlistPosition}
-                      </button>
-                    ) : isFull ? (
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleJoinWaitlist(event.id)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-600"
-                      >
-                        {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                        Join Waitlist
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleRegisterClick(event)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-                      >
-                        {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                        Reserve Seat
-                      </button>
-                    )}
+                    {renderActionButton({
+                      event,
+                      isFull,
+                      isBusy,
+                      onRegister: handleRegisterClick,
+                      onJoinWaitlist: handleJoinWaitlist,
+                      onLeaveWaitlist: handleLeaveWaitlist,
+                    })}
                   </div>
                 </div>
               </div>
@@ -503,8 +453,8 @@ export function StudentDashboard() {
           })}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredEvents.map((event, idx) => {
+        <div className="divide-y divide-[#E4E4E7] rounded-lg border border-[#E4E4E7] bg-white">
+          {filteredEvents.map((event) => {
             const isFull = event.remainingSeats <= 0;
             const fillPercent = Math.min(
               100,
@@ -515,167 +465,117 @@ export function StudentDashboard() {
             const isBusy = busyEventId === event.id;
 
             return (
-              <article
+              <div
                 key={event.id}
-                style={{ animationDelay: `${idx * 55}ms` }}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-xl animate-fadeSlideUp dark:border-slate-800 dark:bg-slate-900"
+                className="flex flex-col gap-5 p-6 transition-colors hover:bg-[#FAFAFA] lg:flex-row lg:items-center lg:justify-between"
               >
-                <div className={`h-1.5 w-full bg-gradient-to-r ${cat.accent}`} />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className={`rounded border px-2 py-0.5 font-medium ${cat.badge}`}>
+                      {event.category || 'General'}
+                    </span>
+                    <span className="font-medium text-[#18181B]">{event.clubName}</span>
+                    <span className="text-[#A1A1AA]">·</span>
+                    <span className="font-mono text-[#2563EB]">{countdown.label}</span>
 
-                <div className="flex flex-1 flex-col justify-between p-6">
+                    {event.conflicts?.length > 0 && !event.isRegistered && (
+                      <span className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-medium text-amber-800">
+                        <AlertTriangle className="h-3 w-3" />
+                        Overlaps {event.conflicts[0].title}
+                      </span>
+                    )}
+                  </div>
+
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cat.badge}`}
-                      >
-                        {event.category || 'General'}
-                      </span>
-
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          isFull
-                            ? 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300'
-                            : event.remainingSeats <= 10
-                              ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
-                              : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                        }`}
-                      >
-                        {isFull ? 'Sold Out' : `${event.remainingSeats} seats left`}
-                      </span>
-                    </div>
-
-                    <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                      <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-                        {event.clubName}
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-mono font-medium">
-                        <CalendarClock className="h-3.5 w-3.5" />
-                        {countdown.label}
-                      </span>
-                    </div>
-
                     <button
                       type="button"
                       onClick={() => setSelectedEvent(event)}
-                      className="mt-2 text-left"
+                      className="group inline-flex items-center gap-1.5 text-left"
                     >
-                      <h2 className="text-lg font-bold text-slate-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                      <h2 className="text-lg font-semibold tracking-tight text-[#18181B] group-hover:text-[#2563EB]">
                         {event.title}
                       </h2>
+                      <ArrowUpRight className="h-4 w-4 text-[#A1A1AA] opacity-0 transition-opacity group-hover:opacity-100" />
                     </button>
-
-                    <p className="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">
+                    <p className="mt-1 line-clamp-2 max-w-2xl text-sm text-[#52525B]">
                       {event.description}
                     </p>
+                  </div>
 
-                    {event.conflicts?.length > 0 && !event.isRegistered && (
-                      <div className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300">
-                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                        Overlaps with {event.conflicts[0].title}
-                      </div>
-                    )}
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 text-xs text-[#52525B]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                      <span>
+                        {new Date(event.eventDate).toLocaleString(undefined, {
+                          dateStyle: 'medium',
+                          timeStyle: 'short',
+                        })}
+                      </span>
+                      <span className="font-mono text-[#A1A1AA]">
+                        ({event.durationMinutes || 120}m)
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                      <span>{event.venue}</span>
+                    </span>
+                  </div>
+                </div>
 
-                    <div className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
-                        <span>
-                          {new Date(event.eventDate).toLocaleString(undefined, {
-                            dateStyle: 'medium',
-                            timeStyle: 'short',
-                          })}{' '}
-                          ({event.durationMinutes || 120}m)
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
-                        <span className="truncate">{event.venue}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-2">
-                          <Users className="h-4 w-4 shrink-0 text-slate-400" />
-                          <span>
-                            {event.registeredCount} / {event.capacity} registered
-                          </span>
-                        </span>
-                        {event.waitlistCount > 0 && (
-                          <span className="font-semibold text-amber-600 dark:text-amber-400">
-                            {event.waitlistCount} waitlisted
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${
+                {/* Right Capacity + Actions */}
+                <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center lg:w-80 lg:justify-end">
+                  <div className="min-w-[140px]">
+                    <div className="flex items-center justify-between text-xs">
+                      <span
+                        className={`font-medium ${
                           isFull
-                            ? 'bg-red-500'
-                            : 'bg-gradient-to-r from-indigo-600 to-violet-500'
+                            ? 'text-red-600'
+                            : event.remainingSeats <= 10
+                              ? 'text-amber-700'
+                              : 'text-[#18181B]'
+                        }`}
+                      >
+                        {isFull ? 'Full' : `${event.remainingSeats} left`}
+                      </span>
+                      <span className="font-mono text-[#52525B]">
+                        {event.registeredCount}/{event.capacity}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E4E4E7]">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          isFull ? 'bg-red-600' : 'bg-[#0F172A]'
                         }`}
                         style={{ width: `${fillPercent}%` }}
                       />
                     </div>
+                    {event.waitlistCount > 0 && (
+                      <div className="mt-1 font-mono text-[11px] text-[#52525B]">
+                        {event.waitlistCount} on waitlist
+                      </div>
+                    )}
                   </div>
 
-                  <div className="mt-5 flex items-center gap-2 pt-2">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setSelectedEvent(event)}
-                      className="rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                      className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
                     >
                       Details
                     </button>
 
-                    {event.isRegistered ? (
-                      <Link
-                        to="/tickets"
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-                      >
-                        <CheckCircle2 className="h-4 w-4" />
-                        Registered &bull; Pass
-                      </Link>
-                    ) : event.isWaitlisted ? (
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleLeaveWaitlist(event.id)}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 disabled:opacity-60 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
-                      >
-                        {isBusy ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Clock className="h-3.5 w-3.5" />
-                        )}
-                        Waitlist #{event.waitlistPosition}
-                      </button>
-                    ) : isFull ? (
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleJoinWaitlist(event.id)}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-600 disabled:opacity-60"
-                      >
-                        {isBusy ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Hourglass className="h-3.5 w-3.5" />
-                        )}
-                        {isBusy ? 'Joining...' : 'Join Waitlist'}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleRegisterClick(event)}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
-                      >
-                        {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                        {isBusy ? 'Reserving...' : 'Reserve Seat'}
-                      </button>
-                    )}
+                    {renderActionButton({
+                      event,
+                      isFull,
+                      isBusy,
+                      onRegister: handleRegisterClick,
+                      onJoinWaitlist: handleJoinWaitlist,
+                      onLeaveWaitlist: handleLeaveWaitlist,
+                    })}
                   </div>
                 </div>
-              </article>
+              </div>
             );
           })}
         </div>
@@ -693,13 +593,13 @@ export function StudentDashboard() {
       <ConfirmDialog
         open={Boolean(conflictPrompt)}
         variant="warning"
-        title="Schedule Conflict Detected"
+        title="Schedule overlap detected"
         description={
           conflictPrompt
-            ? `"${conflictPrompt.event?.title}" overlaps with your registered event "${conflictPrompt.conflicts[0]?.title}". Do you still want to reserve a seat?`
+            ? `"${conflictPrompt.event?.title}" overlaps with your registered event "${conflictPrompt.conflicts[0]?.title}". Would you still like to reserve a seat?`
             : ''
         }
-        confirmLabel="Reserve Anyway"
+        confirmLabel="Reserve anyway"
         cancelLabel="Cancel"
         loading={Boolean(conflictPrompt && busyEventId === conflictPrompt.event?.id)}
         onCancel={() => setConflictPrompt(null)}
@@ -710,5 +610,70 @@ export function StudentDashboard() {
         }}
       />
     </div>
+  );
+}
+
+function renderActionButton({
+  event,
+  isFull,
+  isBusy,
+  onRegister,
+  onJoinWaitlist,
+  onLeaveWaitlist,
+}) {
+  if (event.isRegistered) {
+    return (
+      <Link
+        to="/tickets"
+        className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+      >
+        <CheckCircle2 className="h-3.5 w-3.5" />
+        View Pass
+      </Link>
+    );
+  }
+
+  if (event.isWaitlisted) {
+    return (
+      <button
+        type="button"
+        disabled={isBusy}
+        onClick={() => onLeaveWaitlist(event.id)}
+        className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 hover:bg-amber-100 disabled:opacity-60"
+      >
+        {isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Clock className="h-3.5 w-3.5" />}
+        Waitlist #{event.waitlistPosition}
+      </button>
+    );
+  }
+
+  if (isFull) {
+    return (
+      <button
+        type="button"
+        disabled={isBusy}
+        onClick={() => onJoinWaitlist(event.id)}
+        className="inline-flex items-center gap-1.5 rounded-md bg-[#0F172A] px-3 py-2 text-xs font-medium text-white hover:bg-[#1E293B] disabled:opacity-60"
+      >
+        {isBusy ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <Hourglass className="h-3.5 w-3.5" />
+        )}
+        Join Waitlist
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={isBusy}
+      onClick={() => onRegister(event)}
+      className="inline-flex items-center gap-1.5 rounded-md bg-[#0F172A] px-3 py-2 text-xs font-medium text-white hover:bg-[#1E293B] disabled:opacity-60"
+    >
+      {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+      {isBusy ? 'Reserving...' : 'Reserve Seat'}
+    </button>
   );
 }
