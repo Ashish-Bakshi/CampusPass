@@ -15,10 +15,30 @@ export function createApp() {
     .map((o) => o.trim())
     .filter(Boolean);
 
+  const allowLanCors = process.env.ALLOW_LAN_CORS === 'true';
+
+  function isLocalOrLanOrigin(origin) {
+    try {
+      const url = new URL(origin);
+      const host = url.hostname;
+      if (host === 'localhost' || host === '127.0.0.1' || host === '::1') {
+        return true;
+      }
+      if (!allowLanCors) return false;
+      return (
+        /^192\.168\.\d{1,3}\.\d{1,3}$/.test(host) ||
+        /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host) ||
+        /^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$/.test(host)
+      );
+    } catch {
+      return false;
+    }
+  }
+
   app.use(
     cors({
       origin(origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin || allowedOrigins.includes(origin) || isLocalOrLanOrigin(origin)) {
           return callback(null, true);
         }
         return callback(null, false);

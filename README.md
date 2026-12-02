@@ -44,13 +44,22 @@
 
 ---
 
-## Quick Start (Recommended: Full Local Stack with Docker)
+## Quick Start (One-Click Docker — Windows & macOS/Linux)
 
-Run PostgreSQL, the Express backend, and the React frontend together locally with one command:
+Run PostgreSQL, the Express backend, and the React frontend together locally with zero manual setup:
 
+### Windows (Docker Desktop)
+1. Install and open **Docker Desktop for Windows** (wait until it shows **Engine running**).
+2. Double-click **`start.bat`** (or run `docker compose up --build` in PowerShell/CMD).
+3. It automatically creates `.env`, builds all containers, runs Prisma migrations + demo seeding, waits for healthchecks, and opens **http://localhost:5173**!
+- To stop: double-click **`stop.bat`** (or `docker compose down`).
+- To wipe & re-seed fresh demo data before a presentation: double-click **`reset-db.bat`** (or `docker compose down -v && docker compose up --build`).
+
+### macOS / Linux
 ```bash
-cp .env.example .env
-docker-compose up --build
+./start.sh
+# or directly:
+docker compose up --build
 ```
 
 What happens automatically on startup:
